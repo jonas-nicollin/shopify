@@ -45,7 +45,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 {%- endstyle -%}
 
 <product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="{{ section.settings.editorial_video_autoplay }}" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
-  {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection %}
+  {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection, heading_mode: section.settings.collection_title_mode, show_description: section.settings.show_collection_description %}
   {%- paginate collection.products by section.settings.products_per_page -%}
     <div class="catalog-grid__layout{% if section.settings.filter_type == 'vertical' %} facets-vertical{% endif %} page-width">
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
@@ -527,8 +527,27 @@ if (!customElements.get('product-catalog')) {
     {
       "type": "link_list",
       "id": "navigation_menu",
-      "label": "Navigation menu",
-      "info": "Shows the current collection and related collections on one line."
+      "label": "Fallback navigation menu",
+      "info": "Used only when Theme settings > Catalogue navigation has no shared menu."
+    },
+    {
+      "type": "select",
+      "id": "collection_title_mode",
+      "label": "Collection heading",
+      "default": "context",
+      "options": [
+        {"value": "collection", "label": "Collection title (H1)"},
+        {"value": "context", "label": "Category title (H2)"},
+        {"value": "none", "label": "None"}
+      ],
+      "info": "Use H1 when this section provides the page title. If a collection banner already shows the title, choose None."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "label": "Show collection description",
+      "default": false,
+      "info": "Displays below the collection title when Collection title (H1) is selected."
     },
     {
       "type": "checkbox",

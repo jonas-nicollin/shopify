@@ -1,20 +1,42 @@
 {% comment %}
 Returns zero-based menu indexes (root|child|grandchild). A menu defines hierarchy;
 collection handles are used only to match resources, never to invent parents.
-For products: explicit custom.breadcrumb_collection, collection URL context,
-then the matching collection with the fewest products. Menu order breaks ties.
+With a shared catalogue menu, products use a stable type/model path, independent
+of their arrival URL. Root collections declare custom.navigation_type. A child
+matches custom.model by its title or optional custom.navigation_model override.
+The explicit custom.breadcrumb_collection override always has priority.
+Without the shared menu, legacy selection remains compatible.
 {% endcomment %}
 {%- liquid
   assign target = current_collection
+  assign stable_path = false
   if context_product != blank
     assign target = context_product.metafields.custom.breadcrumb_collection.value | default: current_collection
+    if settings.catalog_navigation_menu != blank
+      assign stable_path = true
+      assign target = context_product.metafields.custom.breadcrumb_collection.value
+    endif
   endif
   assign best_count = 999999999
   assign exact_match = false
   assign result = ''
+  assign stable_result = ''
+  assign product_type = context_product.type | strip | downcase
+  assign model_path = settings.catalog_model_path | default: 'custom.model' | split: '.'
+  assign product_model = context_product.metafields[model_path[0]][model_path[1]].value | handleize
 -%}
 {%- for root_link in menu.links -%}
   {%- assign root_index = forloop.index0 -%}
+  {%- liquid
+    assign type_matches = false
+    assign root_handle = root_link.url | split: '?' | first | split: '#' | first | split: '/' | last
+    assign root_collection = collections[root_handle] | default: root_link.object
+    assign root_type = root_collection.metafields.custom.navigation_type.value | strip | downcase
+    if stable_path and root_type != blank and root_type == product_type and stable_result == blank
+      assign type_matches = true
+    endif
+  -%}
+  {%- if type_matches -%}{%- capture stable_result -%}{{ root_index }}|-1|-1{%- endcapture -%}{%- endif -%}
   {%- assign root_array = root_link | sort -%}
   {%- assign children = root_array | concat: root_link.links -%}
   {%- for child_link in children -%}
@@ -31,7 +53,7 @@ then the matching collection with the fewest products. Menu order breaks ties.
           if target != blank and candidate_handle == target.handle and exact_match == false
             assign match = true
             assign exact_match = true
-          elsif context_product != blank and exact_match == false
+          elsif context_product != blank and exact_match == false and stable_path == false
             for member in context_product.collections
               if member.handle == candidate_handle and member.all_products_count < best_count
                 assign best_count = member.all_products_count
@@ -39,10 +61,29 @@ then the matching collection with the fewest products. Menu order breaks ties.
               endif
             endfor
           endif
+          if type_matches and child_index >= 0 and product_model != blank
+            assign family_collection = collections[candidate_handle] | default: candidate.object
+            assign family_model = family_collection.metafields.custom.navigation_model.value | default: candidate.title | handleize
+            if family_model == product_model
+              for member in context_product.collections
+                if member.handle == candidate_handle
+                  capture stable_result
+                    echo root_index
+                    echo '|'
+                    echo child_index
+                    echo '|'
+                    echo grandchild_index
+                  endcapture
+                  break
+                endif
+              endfor
+            endif
+          endif
         endif
       -%}
       {%- if match -%}{%- capture result -%}{{ root_index }}|{{ child_index }}|{{ grandchild_index }}{%- endcapture -%}{%- endif -%}
     {%- endfor -%}
   {%- endfor -%}
 {%- endfor -%}
+{%- if stable_path and exact_match == false -%}{%- assign result = stable_result -%}{%- endif -%}
 {{- result -}}

@@ -1,5 +1,6 @@
 {% comment %}One menu powers one contextual navigation row and product breadcrumbs.{% endcomment %}
-{%- capture path -%}{% render 'collection-path', menu: menu, current_collection: current_collection, context_product: context_product %}{%- endcapture -%}
+{%- assign menu = settings.catalog_navigation_menu | default: menu -%}
+{%- capture path -%}{% render 'collection-path', menu: menu, current_collection: current_collection, context_product: context_product, settings: settings, collections: collections %}{%- endcapture -%}
 {%- liquid
   assign path = path | strip
   assign parts = path | split: '|'
@@ -28,22 +29,41 @@
       <li aria-current="page">{{ context_product.title | escape }}</li>
     </ol>
   </nav>
-{%- elsif path != blank -%}
+{%- else -%}
+  {%- if heading_mode == 'collection' -%}
+  <div class="collection-context collection-context--heading page-width">
+    <h1 class="collection-context__title">{{ current_collection.title | escape }}</h1>
+    {% if show_description and current_collection.description != blank %}<div class="collection-context__description rte">{{ current_collection.description }}</div>{% endif %}
+  </div>
+  {%- elsif path != blank and heading_mode != 'none' -%}
   <div class="collection-context collection-context--heading page-width">
     <h2 class="collection-context__title">{{ root_link.title | escape }}</h2>
   </div>
-  {%- if root_link.links.size > 0 -%}
+  {%- endif -%}
+  {%- if path != blank and root_link.links.size > 0 -%}
   <collection-navigation class="collection-context collection-context--navigation">
     <nav class="page-width" aria-label="{{ root_link.title | escape }}">
       <div class="collection-context__scroll">
       <ul class="collection-context__links" role="list">
-        <li><a href="{{ root_link.url | escape }}"{% if child_index == -1 %} aria-current="page"{% endif %}>{{ view_all_label | default: 'View all' | escape }}</a></li>
+        {% liquid
+          assign all_label = view_all_label | default: 'Shop all'
+          assign root_path = root_link.url | split: '?' | first | split: '#' | first
+          for direct_link in root_link.links
+            assign direct_path = direct_link.url | split: '?' | first | split: '#' | first
+            if direct_path == root_path
+              assign all_label = direct_link.title
+              break
+            endif
+          endfor
+        %}
+        <li><a href="{{ root_link.url | escape }}"{% if child_index == -1 %} aria-current="page"{% endif %}>{{ all_label | escape }}</a></li>
         {% for group in root_link.links %}
           {% assign items = group | sort %}
           {% if group.links.size > 0 %}{% assign items = group.links %}{% endif %}
           {% for item in items %}
             {% assign item_path = item.url | split: '?' | first | split: '#' | first %}
             {% assign item_handle = item_path | split: '/' | last %}
+            {% if item_path == root_path %}{% continue %}{% endif %}
             <li><a href="{{ item.url | escape }}"{% if item_handle == current_collection.handle %} aria-current="page"{% endif %}>{{ item.title | escape }}</a></li>
           {% endfor %}
         {% endfor %}
@@ -64,6 +84,7 @@
 @media (min-width: 750px) {.collection-context.collection-context--heading {padding-top: 3rem}}
 .collection-context .collection-context__title {margin: 0 0 2.4rem;font-size: calc(var(--font-heading-scale) * 2.8rem);font-weight: inherit;font-style: inherit;letter-spacing: normal}
 @media (min-width: 750px) {.collection-context .collection-context__title {margin-bottom: 3.2rem;font-size: calc(var(--font-heading-scale) * 3.6rem)}}
+.collection-context__description {max-width: 70ch;margin-block: 0 2.4rem}
 .collection-context__scroll {position: relative;min-width: 0}
 .collection-context__links {display: flex;gap: 2.4rem;list-style: none;padding: 0;margin: 0;overflow-x: auto;overscroll-behavior-inline: contain;scrollbar-width: none;scroll-padding-inline: 44px}
 .collection-context__links::-webkit-scrollbar {display: none}
