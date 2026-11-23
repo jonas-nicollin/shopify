@@ -11,6 +11,7 @@ Target: Dawn 15.2.0. This library is not a complete client theme. Install select
 | Product Group Variants | `snippets/product-group-variants.liquid` | Render from main-product's existing block case; retain its schema |
 | One of a kind badge | `snippets/product-badge-one-of-a-kind.liquid` | Shared card renders it in both native badge locations |
 | Currency label | `snippets/currency-label.liquid` | Merge `currency-label.patch` into the shared country picker |
+| Header menu images | `snippets/menu-promotions.liquid` | Merge the three `menu-images-header*.patch` files; configure optional Header blocks |
 | Header height | `assets/total-header-height-variable.js` | Load once in layout, after the body content |
 | Legacy collection pagination | `assets/ajaxinate.min.js` | Existing native grid initialization and filter reinitialization; do not activate on the consolidated Product grid |
 | Editorial push / dispatch / gift options | Corresponding files under `sections/` | Optional section installation; existing data contracts remain |
@@ -36,6 +37,8 @@ The displayed section name is **Product grid**. Former editorial templates migra
 Apply the [v0.7 migration](migration-v7.md) for asynchronous gallery asset registration, rating removal, badge schemes and sticky navigation.
 
 Apply the [v0.8 migration](migration-v8.md) for overflow navigation, conditional sticky behavior, vertical facets and the optional packaging preference.
+
+Apply the [v0.9 migration](migration-v9.md) for optional menu images and integer editorial intervals.
 
 ## Header-height contract
 

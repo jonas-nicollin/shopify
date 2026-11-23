@@ -1,0 +1,66 @@
+--- a/snippets/header-drawer.liquid
++++ b/snippets/header-drawer.liquid
+@@ -5,6 +5,7 @@
+   {% render 'header-drawer' %}
+ {% endcomment %}
+ 
++<menu-feature-drawer>
+ <header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}">
+   <details id="Details-menu-drawer-container" class="menu-drawer-container">
+     <summary
+@@ -19,7 +20,7 @@
+     <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ section.settings.menu_color_scheme }}">
+       <div class="menu-drawer__inner-container">
+         <div class="menu-drawer__navigation-container">
+-          <nav class="menu-drawer__navigation">
++          <nav class="menu-drawer__navigation menu-feature-panel">
+             <ul class="menu-drawer__menu has-submenu list-menu" role="list">
+               {%- for link in section.settings.menu.links -%}
+                 <li>
+@@ -42,7 +43,7 @@
+                         class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                         tabindex="-1"
+                       >
+-                        <div class="menu-drawer__inner-submenu">
++                        <div class="menu-drawer__inner-submenu menu-feature-panel">
+                           <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true">
+                             <span class="svg-wrapper">
+                               {{- 'icon-arrow.svg' | inline_asset_content -}}
+@@ -81,6 +82,7 @@
+                                       id="childlink-{{ childlink.handle | escape }}"
+                                       class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                                     >
++                                      <div class="menu-drawer__inner-submenu menu-feature-panel">
+                                       <button
+                                         class="menu-drawer__close-button link link--text focus-inset"
+                                         aria-expanded="true"
+@@ -110,12 +112,16 @@
+                                           </li>
+                                         {%- endfor -%}
+                                       </ul>
++                                      {%- assign child_menu_path = link.title | append: ' > ' | append: childlink.title -%}
++                                      {% render 'menu-promotions', menu_path: child_menu_path, blocks: section.blocks %}
++                                      </div>
+                                     </div>
+                                   </details>
+                                 {%- endif -%}
+                               </li>
+                             {%- endfor -%}
+                           </ul>
++                          {% render 'menu-promotions', menu_path: link.title, blocks: section.blocks %}
+                         </div>
+                       </div>
+                     </details>
+@@ -134,6 +140,7 @@
+                 </li>
+               {%- endfor -%}
+             </ul>
++            {% render 'menu-promotions', menu_path: '', blocks: section.blocks %}
+           </nav>
+           <div class="menu-drawer__utility-links">
+             {%- if shop.customer_accounts_enabled -%}
+@@ -293,3 +300,4 @@
+     </div>
+   </details>
+ </header-drawer>
++</menu-feature-drawer>

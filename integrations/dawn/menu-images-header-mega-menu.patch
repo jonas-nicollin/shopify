@@ -1,0 +1,27 @@
+--- a/snippets/header-mega-menu.liquid
++++ b/snippets/header-mega-menu.liquid
+@@ -30,8 +30,9 @@
+                 class="mega-menu__content color-{{ section.settings.menu_color_scheme }} gradient motion-reduce global-settings-popup"
+                 tabindex="-1"
+               >
++                <div class="menu-feature-mega page-width">
+                 <ul
+-                  class="mega-menu__list page-width{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
++                  class="mega-menu__list{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
+                   role="list"
+                 >
+                   {%- for childlink in link.links -%}
+@@ -64,9 +65,13 @@
+                           {%- endfor -%}
+                         </ul>
+                       {%- endif -%}
++                      {%- assign child_menu_path = link.title | append: ' > ' | append: childlink.title -%}
++                      {% render 'menu-promotions', menu_path: child_menu_path, blocks: section.blocks %}
+                     </li>
+                   {%- endfor -%}
+                 </ul>
++                {% render 'menu-promotions', menu_path: link.title, blocks: section.blocks %}
++                </div>
+               </div>
+             </details>
+           </header-menu>
