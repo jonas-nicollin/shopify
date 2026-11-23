@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.9.0**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.10.0**.
 
 ## Install into a draft
 
@@ -41,6 +41,8 @@ The library also includes Product breadcrumbs, Editorial push, Editorial dispatc
 See [the v0.8 migration](docs/migration-v8.md) for the optional cart packaging preference, currency-label integration and navigation changes.
 
 See [the v0.9 migration](docs/migration-v9.md) for optional linked images in Drawer and Mega menus, integer editorial intervals and clearer navigation carets.
+
+See [the v0.10 migration](docs/migration-v10.md) for the shared Header image ratio, menu image motion, section-owned header styles and the direct editorial file picker.
 
 ## Validation
 

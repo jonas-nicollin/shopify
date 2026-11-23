@@ -1,12 +1,14 @@
 {% comment %}
   Optional header images, assigned to a menu panel by its full title path.
-  Blank path = main drawer; "Shop > Necklaces" = that nested panel.
+  Blank path = main drawer; use menu labels separated by > for a submenu.
   Requires the Dawn 15.2.0 header, drawer and mega-menu integration patches.
 {% endcomment %}
 {%- capture panel_key -%}
   {%- assign path_parts = menu_path | split: '>' -%}
   {%- for part in path_parts -%}{{ part | strip | downcase }}{%- unless forloop.last -%}>{%- endunless -%}{%- endfor -%}
 {%- endcapture -%}
+{%- assign image_ratio = image_ratio | default: section.settings.menu_image_ratio | default: '3 / 4' -%}
+{%- assign card_index = 0 -%}
 {%- capture cards -%}
   {%- for block in blocks -%}
     {%- if block.type == 'menu_image' and block.settings.image != blank -%}
@@ -17,16 +19,20 @@
       {%- if block_key == panel_key -%}
         {%- assign promotion_alt = block.settings.image.alt | default: block.settings.title -%}
         {%- if block.settings.link != blank and block.settings.title != blank -%}{%- assign promotion_alt = '' -%}{%- endif -%}
-        <figure class="menu-promotions__card" {{ block.shopify_attributes }}>
+        {%- capture card_ratio -%}{% render 'media-aspect-ratio', ratio: image_ratio, media: block.settings.image %}{%- endcapture -%}
+        <figure class="menu-promotions__card" style="--promotion-ratio:{{ card_ratio | strip }};--promotion-order:{{ card_index | at_most: 5 }}" {{ block.shopify_attributes }}>
           {%- if block.settings.link != blank -%}
             <a class="menu-promotions__link link link--text" href="{{ block.settings.link | escape }}"{% if block.settings.title == blank and promotion_alt == blank %} aria-label="{{ shop.name | escape }}"{% endif %}>
           {%- endif -%}
+          <span class="menu-promotions__media">
           {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 960, 1200', sizes: '(min-width: 990px) 360px, (min-width: 750px) 340px, 90vw', alt: promotion_alt, class: 'menu-promotions__image' }}
+          </span>
           {%- if block.settings.title != blank -%}
             <span class="menu-promotions__title">{{ block.settings.title | escape }}</span>
           {%- endif -%}
           {%- if block.settings.link != blank -%}</a>{%- endif -%}
         </figure>
+        {%- assign card_index = card_index | plus: 1 -%}
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
@@ -102,26 +108,59 @@
     min-width: 0;
     margin: 0;
   }
+  .menu-feature-panel[data-menu-panel-active] > .menu-promotions > .menu-promotions__card,
+  details[open] > .mega-menu__content .menu-promotions__card {
+    animation: menuPromotionAppear 420ms ease both;
+    animation-delay: calc(280ms + var(--promotion-order, 0) * 70ms);
+  }
+  @keyframes menuPromotionAppear {
+    from { opacity: 0; transform: translateY(0.6rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-feature-panel[data-menu-panel-active] > .menu-promotions > .menu-promotions__card,
+    details[open] > .mega-menu__content .menu-promotions__card {
+      animation: none;
+    }
+  }
   .menu-promotions .menu-promotions__link {
     display: block;
     width: 100%;
     font: inherit;
     color: inherit;
     text-decoration: none;
+    opacity: 1;
   }
-  .menu-promotions__link:hover .menu-promotions__title,
-  .menu-promotions__link:focus-visible .menu-promotions__title {
-    text-decoration: underline;
-    text-underline-offset: 0.3rem;
+  .menu-promotions .menu-promotions__link:is(:hover, :focus-visible) {
+    color: inherit;
+    opacity: 1;
+    text-decoration: none;
+  }
+  .menu-promotions__media {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: var(--promotion-ratio, 0.75);
   }
   .menu-promotions__image {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
+    height: 100%;
+    transition: transform 550ms cubic-bezier(.2, .65, .3, 1);
     object-fit: cover;
     object-position: var(--image-focal-point, center);
     background: rgba(var(--color-foreground), 0.04);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-promotions__link:hover .menu-promotions__image {
+      transform: scale(1.035);
+    }
+  }
+  .menu-promotions__link:focus-visible .menu-promotions__image {
+    transform: scale(1.035);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-promotions__image { transition: none; }
+    .menu-promotions__link:is(:hover, :focus-visible) .menu-promotions__image { transform: none; }
   }
   .menu-promotions__title {
     display: block;
@@ -158,6 +197,10 @@
             ancestor = ancestor.parentElement;
           }
           if (visible) current = panel;
+        });
+        const isOpen = drawer.closest('details')?.open;
+        drawer.querySelectorAll('.menu-feature-panel').forEach(panel => {
+          panel.toggleAttribute('data-menu-panel-active', Boolean(isOpen && panel === current));
         });
         const promotions = current?.querySelector(':scope > .menu-promotions');
         drawer.classList.toggle('menu-drawer--media', Boolean(promotions));

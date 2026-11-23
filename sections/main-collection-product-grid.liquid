@@ -652,8 +652,8 @@ if (!customElements.get('product-catalog')) {
       "type": "text",
       "id": "editorial_media_path",
       "label": "Product media field",
-      "default": "custom.editorial_media.media",
-      "info": "Use namespace.key for an image or video file, or namespace.key.field for a media field in a metaobject.",
+      "default": "custom.editorial_file",
+      "info": "Select the image or video on each product using a File metafield. Enter its namespace.key here. Existing metaobjects remain supported with namespace.key.field.",
       "visible_if": "{{ section.settings.enable_editorial }}"
     },
     {

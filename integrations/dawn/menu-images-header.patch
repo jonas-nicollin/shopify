@@ -9,7 +9,63 @@
    "settings": [
      {
        "type": "select",
-@@ -638,6 +638,33 @@
+@@ -495,6 +495,55 @@
+       "default": "dropdown",
+       "label": "t:sections.header.settings.menu_type_desktop.label",
+       "info": "t:sections.header.settings.menu_type_desktop.info"
++    },
++    {
++      "type": "select",
++      "id": "menu_image_ratio",
++      "label": "Menu image ratio",
++      "options": [
++        {
++          "value": "adapt",
++          "label": "Adapt to image"
++        },
++        {
++          "value": "square",
++          "label": "1:1"
++        },
++        {
++          "value": "3 / 2",
++          "label": "3:2"
++        },
++        {
++          "value": "2 / 3",
++          "label": "2:3"
++        },
++        {
++          "value": "4 / 3",
++          "label": "4:3"
++        },
++        {
++          "value": "3 / 4",
++          "label": "3:4"
++        },
++        {
++          "value": "5 / 4",
++          "label": "5:4"
++        },
++        {
++          "value": "portrait",
++          "label": "4:5"
++        },
++        {
++          "value": "16 / 9",
++          "label": "16:9"
++        },
++        {
++          "value": "9 / 16",
++          "label": "9:16"
++        }
++      ],
++      "default": "3 / 4",
++      "info": "Applies to all menu images in the drawer and mega menu."
+     },
+     {
+       "type": "select",
+@@ -638,6 +687,33 @@
    "blocks": [
      {
        "type": "@app"
@@ -22,7 +78,7 @@
 +          "type": "text",
 +          "id": "menu_path",
 +          "label": "Menu level",
-+          "info": "Leave empty for the main drawer. For a submenu, enter its full title path, for example: Necklaces or Shop > Necklaces. Match the menu labels."
++          "info": "Choose where this image appears. Leave blank for the main drawer. For a submenu, copy its menu label; for a deeper level, separate the labels with > (for example: Category > Subcategory). Use the same labels as in your menu."
 +        },
 +        {
 +          "type": "image_picker",
