@@ -1,0 +1,177 @@
+<div class="page-width">
+  {% render 'collection-banner', current_collection: collection, banner_settings: section.settings %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-banner.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Uses the current collection title, description and image. Without an image, the banner becomes a text introduction. Keep only one collection H1 on the page."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "Show description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": false,
+      "label": "Show collection image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image override",
+      "info": "Optional. Applies to every collection using this template; connect a dynamic source for collection-specific media."
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Text placement",
+      "default": "overlay",
+      "options": [
+        {
+          "value": "overlay",
+          "label": "Over image, bottom center"
+        },
+        {
+          "value": "below",
+          "label": "Below image, left aligned"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "desktop_ratio",
+      "label": "Desktop image ratio",
+      "default": "21 / 9",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "square",
+          "label": "1:1"
+        },
+        {
+          "value": "3 / 2",
+          "label": "3:2"
+        },
+        {
+          "value": "2 / 3",
+          "label": "2:3"
+        },
+        {
+          "value": "4 / 3",
+          "label": "4:3"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4"
+        },
+        {
+          "value": "5 / 4",
+          "label": "5:4"
+        },
+        {
+          "value": "portrait",
+          "label": "4:5"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9"
+        },
+        {
+          "value": "9 / 16",
+          "label": "9:16"
+        },
+        {
+          "value": "21 / 9",
+          "label": "21:9"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_ratio",
+      "label": "Mobile image ratio",
+      "default": "portrait",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "square",
+          "label": "1:1"
+        },
+        {
+          "value": "3 / 2",
+          "label": "3:2"
+        },
+        {
+          "value": "2 / 3",
+          "label": "2:3"
+        },
+        {
+          "value": "4 / 3",
+          "label": "4:3"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4"
+        },
+        {
+          "value": "5 / 4",
+          "label": "5:4"
+        },
+        {
+          "value": "portrait",
+          "label": "4:5"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9"
+        },
+        {
+          "value": "9 / 16",
+          "label": "9:16"
+        },
+        {
+          "value": "21 / 9",
+          "label": "21:9"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Bottom overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 80
+    },
+    {
+      "type": "color_scheme",
+      "id": "overlay_color_scheme",
+      "label": "Image overlay colors",
+      "default": "scheme-3",
+      "info": "Choose contrasting text and background colors. The background color supplies the bottom gradient."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Text introduction colors",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

@@ -7,6 +7,7 @@ Target: Dawn 15.2.0. This library is not a complete client theme. Install select
 | Shared product gallery | `snippets/card-product.liquid`, `product-card-gallery.liquid`, `media-aspect-ratio.liquid`, `product-badge-one-of-a-kind.liquid` | Merge the shared card with any host changes; add global settings below |
 | Product grid with optional editorial media | `sections/main-collection-product-grid.liquid` plus shared card modules | Replace the existing grid; follow the v0.5 template migration |
 | Contextual collection navigation | `snippets/collection-context.liquid`, `collection-path.liquid` | Select Theme settings > Catalogue navigation; see the v0.11 migration |
+| Collection banner | `snippets/collection-banner.liquid`, `media-aspect-ratio.liquid`; optionally `sections/main-collection-banner.liquid` | Add the Product grid block for placement after filters, or use the independent section; see the v0.12 migration |
 | Product breadcrumbs | `sections/product-breadcrumbs.liquid` and navigation snippets | First section in the footer group, shared catalogue menu; renders only on products |
 | Product Group Variants | `snippets/product-group-variants.liquid` | Render from main-product's existing block case; retain its schema |
 | One of a kind badge | `snippets/product-badge-one-of-a-kind.liquid` | Shared card renders it in both native badge locations |
@@ -41,6 +42,8 @@ Apply the [v0.8 migration](migration-v8.md) for overflow navigation, conditional
 Apply the [v0.9 migration](migration-v9.md) for optional menu images and integer editorial intervals.
 
 Apply the [v0.11 migration](migration-v11.md) for shared navigation, stable breadcrumbs, a secondary Header menu and an optional collection H1.
+
+Apply the [v0.12 migration](migration-v12.md) for an optional collection banner after the filters and a separate category label above the family navigation.
 
 Apply the [v0.10 migration](migration-v10.md) for menu image motion, the Header image ratio, header-style relocation and the direct product media picker.
 

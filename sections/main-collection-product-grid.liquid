@@ -44,8 +44,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
 {%- endstyle -%}
 
+{%- liquid
+  assign collection_banner = section.blocks | where: 'type', 'collection_banner' | first
+  assign context_heading = section.settings.collection_title_mode
+  if collection_banner and collection_banner != blank
+    assign context_heading = 'category_label'
+  endif
+-%}
 <product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="{{ section.settings.editorial_video_autoplay }}" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
-  {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection, heading_mode: section.settings.collection_title_mode, show_description: section.settings.show_collection_description %}
+  {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection, heading_mode: context_heading, show_description: section.settings.show_collection_description %}
   {%- paginate collection.products by section.settings.products_per_page -%}
     <div class="catalog-grid__layout{% if section.settings.filter_type == 'vertical' %} facets-vertical{% endif %} page-width">
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
@@ -70,6 +77,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         </aside>
       {%- endif -%}
       <div class="product-grid-container" id="ProductGridContainer">
+        {% if collection_banner and collection_banner != blank %}
+          <div class="catalog-grid__banner" {{ collection_banner.shopify_attributes }}>
+            {% render 'collection-banner', current_collection: collection, banner_settings: collection_banner.settings %}
+          </div>
+        {% endif %}
         {% unless section.settings.enable_filtering or section.settings.enable_sorting %}<p class="catalog-grid__count">{{ 'products.facets.product_count_simple' | t: count: collection.products_count }}</p>{% endunless %}
         {% if collection.products.size == 0 %}
           <div class="collection collection--empty" id="product-grid" data-id="{{ section.id }}"><h2>{{ 'sections.collection_template.empty' | t }}</h2><a data-catalog-reset href="{{ collection.url }}">{{ 'products.facets.clear_all' | t }}</a></div>
@@ -149,6 +161,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 {% stylesheet %}
 .catalog-grid {display:block;isolation:isolate;position:relative;z-index:0}
 .catalog-grid__layout {position:relative}
+.catalog-grid__banner {margin-block: 1.6rem 3.2rem}
+@media(min-width:750px){.catalog-grid__banner {margin-block: 2.4rem 4.8rem}}
 @media(min-width:750px){
   .catalog-grid__layout.facets-vertical {display:grid;grid-template-columns:minmax(0,26rem) minmax(0,1fr);column-gap:3rem}
   .catalog-grid__layout.facets-vertical > .facets-wrapper {min-width:0;padding-right:0}
@@ -536,11 +550,20 @@ if (!customElements.get('product-catalog')) {
       "label": "Collection heading",
       "default": "context",
       "options": [
-        {"value": "collection", "label": "Collection title (H1)"},
-        {"value": "context", "label": "Category title (H2)"},
-        {"value": "none", "label": "None"}
+        {
+          "value": "collection",
+          "label": "Collection title (H1)"
+        },
+        {
+          "value": "context",
+          "label": "Category title (H2)"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
       ],
-      "info": "Use H1 when this section provides the page title. If a collection banner already shows the title, choose None."
+      "info": "Used when no Collection banner block is present. With a banner block, the category label appears here and the banner supplies the H1 after the filters."
     },
     {
       "type": "checkbox",
@@ -697,6 +720,180 @@ if (!customElements.get('product-catalog')) {
   "presets": [
     {
       "name": "Product grid"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_banner",
+      "name": "Collection banner",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Uses the current collection title, description and image. Without an image, the banner becomes a text introduction. Keep only one collection H1 on the page."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_collection_description",
+          "default": true,
+          "label": "Show description"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_collection_image",
+          "default": true,
+          "label": "Show collection image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image override",
+          "info": "Optional. Applies to every collection using this template; connect a dynamic source for collection-specific media."
+        },
+        {
+          "type": "select",
+          "id": "text_position",
+          "label": "Text placement",
+          "default": "overlay",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Over image, bottom center"
+            },
+            {
+              "value": "below",
+              "label": "Below image, left aligned"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "desktop_ratio",
+          "label": "Desktop image ratio",
+          "default": "21 / 9",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "square",
+              "label": "1:1"
+            },
+            {
+              "value": "3 / 2",
+              "label": "3:2"
+            },
+            {
+              "value": "2 / 3",
+              "label": "2:3"
+            },
+            {
+              "value": "4 / 3",
+              "label": "4:3"
+            },
+            {
+              "value": "3 / 4",
+              "label": "3:4"
+            },
+            {
+              "value": "5 / 4",
+              "label": "5:4"
+            },
+            {
+              "value": "portrait",
+              "label": "4:5"
+            },
+            {
+              "value": "16 / 9",
+              "label": "16:9"
+            },
+            {
+              "value": "9 / 16",
+              "label": "9:16"
+            },
+            {
+              "value": "21 / 9",
+              "label": "21:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "mobile_ratio",
+          "label": "Mobile image ratio",
+          "default": "portrait",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "square",
+              "label": "1:1"
+            },
+            {
+              "value": "3 / 2",
+              "label": "3:2"
+            },
+            {
+              "value": "2 / 3",
+              "label": "2:3"
+            },
+            {
+              "value": "4 / 3",
+              "label": "4:3"
+            },
+            {
+              "value": "3 / 4",
+              "label": "3:4"
+            },
+            {
+              "value": "5 / 4",
+              "label": "5:4"
+            },
+            {
+              "value": "portrait",
+              "label": "4:5"
+            },
+            {
+              "value": "16 / 9",
+              "label": "16:9"
+            },
+            {
+              "value": "9 / 16",
+              "label": "9:16"
+            },
+            {
+              "value": "21 / 9",
+              "label": "21:9"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Bottom overlay opacity",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "unit": "%",
+          "default": 80
+        },
+        {
+          "type": "color_scheme",
+          "id": "overlay_color_scheme",
+          "label": "Image overlay colors",
+          "default": "scheme-3",
+          "info": "Choose contrasting text and background colors. The background color supplies the bottom gradient."
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "Text introduction colors",
+          "default": "scheme-1"
+        }
+      ]
     }
   ]
 }

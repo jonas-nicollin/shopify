@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.11.0**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.12.0**.
 
 ## Install into a draft
 
@@ -13,6 +13,7 @@ Install these files together, preserving existing host customizations:
 - `snippets/product-badge-one-of-a-kind.liquid`
 - `snippets/collection-context.liquid`
 - `snippets/collection-path.liquid`
+- `snippets/collection-banner.liquid`
 
 Review the small host patches described in [installation](docs/installation.md) and [the v0.7 migration](docs/migration-v7.md). In particular, the gallery needs its layout asset-registration hook so recommendations loaded after the page receive its CSS and JavaScript. Installing a component does not publish the theme.
 
@@ -21,6 +22,8 @@ Each section contains its Liquid, schema, styles and scripts. Reusable snippets 
 ## Product grid
 
 One Product grid supports optional editorial image/video tiles, numbered pagination or automatic loading, horizontal/vertical/drawer filters, sorting, optional product count, configurable columns, image ratios and full-width layout.
+
+Add the optional **Collection banner** block to keep category navigation above the filters and place the current collection's H1, description and image between filters and products. Image ratios, text placement, gradient and color schemes are configurable. Without an image, it becomes a text introduction. The optional `main-collection-banner` section uses the same renderer for independent placement; enable only one banner/H1 owner. See [the v0.12 migration](docs/migration-v12.md).
 
 Editorial positions follow the result order and Shopify pagination offset. The interval accepts every integer from 4 to 32; it counts products independently of the number of columns. Configure **Product media field** with `namespace.key` for a direct image/video file, or `namespace.key.field` for a media field in a metaobject. Empty or unsupported values fall back to the product's second image, then its featured image. Hosted Shopify videos are supported; external-video URLs and list references are not.
 

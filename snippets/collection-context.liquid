@@ -35,6 +35,10 @@
     <h1 class="collection-context__title">{{ current_collection.title | escape }}</h1>
     {% if show_description and current_collection.description != blank %}<div class="collection-context__description rte">{{ current_collection.description }}</div>{% endif %}
   </div>
+  {%- elsif path != blank and heading_mode == 'category_label' -%}
+  <div class="collection-context collection-context--heading page-width">
+    <p class="collection-context__title">{{ root_link.title | escape }}</p>
+  </div>
   {%- elsif path != blank and heading_mode != 'none' -%}
   <div class="collection-context collection-context--heading page-width">
     <h2 class="collection-context__title">{{ root_link.title | escape }}</h2>
@@ -84,6 +88,7 @@
 @media (min-width: 750px) {.collection-context.collection-context--heading {padding-top: 3rem}}
 .collection-context .collection-context__title {margin: 0 0 2.4rem;font-size: calc(var(--font-heading-scale) * 2.8rem);font-weight: inherit;font-style: inherit;letter-spacing: normal}
 @media (min-width: 750px) {.collection-context .collection-context__title {margin-bottom: 3.2rem;font-size: calc(var(--font-heading-scale) * 3.6rem)}}
+.collection-context p.collection-context__title {font-family:var(--font-heading-family);font-style:var(--font-heading-style);font-weight:var(--font-heading-weight)}
 .collection-context__description {max-width: 70ch;margin-block: 0 2.4rem}
 .collection-context__scroll {position: relative;min-width: 0}
 .collection-context__links {display: flex;gap: 2.4rem;list-style: none;padding: 0;margin: 0;overflow-x: auto;overscroll-behavior-inline: contain;scrollbar-width: none;scroll-padding-inline: 44px}
