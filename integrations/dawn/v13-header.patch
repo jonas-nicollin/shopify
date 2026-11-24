@@ -1,0 +1,129 @@
+--- a/sections/header.liquid
++++ b/sections/header.liquid
+@@ -1,11 +1,5 @@
+ {%- liquid
+-  assign header_menu = settings.catalog_navigation_menu | default: section.settings.menu
+-  for block in section.blocks
+-    if block.type == 'secondary_menu'
+-      assign header_secondary_menu = block.settings.menu
+-      break
+-    endif
+-  endfor
++  assign header_menu = section.settings.menu
+ -%}
+ <link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
+ <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
+@@ -602,8 +596,8 @@
+ }
+ 
+ /* Catalogue and brand links share the drawer without a fabricated menu item. */
+-.menu-drawer .header__secondary-menu-start {border-top: 1px solid rgba(var(--color-foreground), .18);margin-top: 2rem;padding-top: 2rem}
+-.header__inline-menu .header__secondary-menu-start {border-inline-start: 1px solid rgba(var(--color-foreground), .18);margin-inline-start: 1rem;padding-inline-start: 1rem}
++.menu-drawer .header__menu-group-start {margin-top: 2rem;padding-top: 2rem}
++.header__inline-menu .header__menu-group-start {margin-inline-start: 1rem;padding-inline-start: 1rem}
+ .menu-drawer .menu-drawer__utility-links {background-color: rgb(var(--color-background))}
+ 
+ {% endstylesheet %}
+@@ -718,7 +712,7 @@
+   <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if header_menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
+     {%- liquid
+       if header_menu != blank
+-        render 'header-drawer', menu: header_menu, secondary_menu: header_secondary_menu
++        render 'header-drawer', menu: header_menu
+       endif
+ 
+       if section.settings.logo_position == 'top-center' or header_menu == blank
+@@ -759,9 +753,9 @@
+     {%- liquid
+       if header_menu != blank
+         if section.settings.menu_type_desktop == 'dropdown'
+-          render 'header-dropdown-menu', menu: header_menu, secondary_menu: header_secondary_menu
++          render 'header-dropdown-menu', menu: header_menu
+         elsif section.settings.menu_type_desktop != 'drawer'
+-          render 'header-mega-menu', menu: header_menu, secondary_menu: header_secondary_menu
++          render 'header-mega-menu', menu: header_menu
+         endif
+       endif
+     %}
+@@ -1069,8 +1063,14 @@
+       "type": "link_list",
+       "id": "menu",
+       "default": "main-menu",
+-      "label": "Fallback menu",
+-      "info": "Used when Theme settings > Catalogue navigation has no shared menu."
++      "label": "Main menu",
++      "info": "The complete header navigation, including shop and brand links."
++    },
++    {
++      "type": "text",
++      "id": "menu_group_start",
++      "label": "Space before menu item",
++      "info": "Optional. Enter a top-level label exactly as it appears in the main menu. Adds spacing before that item; no extra menu is needed."
+     },
+     {
+       "type": "select",
+@@ -1096,7 +1096,7 @@
+     {
+       "type": "select",
+       "id": "menu_image_ratio",
+-      "label": "Menu image ratio",
++      "label": "Menu media ratio",
+       "options": [
+         {
+           "value": "adapt",
+@@ -1140,7 +1140,7 @@
+         }
+       ],
+       "default": "3 / 4",
+-      "info": "Applies to all menu images in the drawer and mega menu."
++      "info": "Applies to all menu images and videos in the drawer and mega menu."
+     },
+     {
+       "type": "select",
+@@ -1287,18 +1287,24 @@
+     },
+     {
+       "type": "menu_image",
+-      "name": "Menu image",
++      "name": "Menu promotion",
+       "settings": [
+         {
+           "type": "text",
+           "id": "menu_path",
+           "label": "Menu level",
+-          "info": "Choose where this image appears. Leave blank for the main drawer. For a submenu, copy its menu label; for a deeper level, separate the labels with > (for example: Category > Subcategory). Use the same labels as in your menu."
++          "info": "Choose where this promotion appears. Leave blank for the main drawer. For a submenu, copy its menu label; for a deeper level, separate the labels with > (for example: Category > Subcategory). Use the same labels as in your menu."
+         },
+         {
+           "type": "image_picker",
+           "id": "image",
+           "label": "Image"
++        },
++        {
++          "type": "video",
++          "id": "video",
++          "label": "Video",
++          "info": "Optional; takes priority over the image. Aim for 5–10 seconds and 2–5 MB, without sound. The image can provide a custom poster."
+         },
+         {
+           "type": "text",
+@@ -1311,19 +1317,6 @@
+           "label": "Link"
+         }
+       ]
+-    },
+-    {
+-      "type": "secondary_menu",
+-      "name": "Secondary menu",
+-      "limit": 1,
+-      "settings": [
+-        {
+-          "type": "link_list",
+-          "id": "menu",
+-          "label": "Menu",
+-          "info": "Optional brand or information links, separated from the catalogue by a line."
+-        }
+-      ]
+     }
+   ]
+ }

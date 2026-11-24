@@ -29,6 +29,31 @@
       <li aria-current="page">{{ context_product.title | escape }}</li>
     </ol>
   </nav>
+  {%- capture breadcrumb_json -%}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":{{ shop.name | json }},"item":{{ routes.root_url | prepend: shop.url | json }}}
+    {%- assign breadcrumb_position = 1 -%}
+    {%- if path != blank -%}
+      {%- assign trail = root_link | sort -%}
+      {%- if child_link -%}{%- assign next_link = child_link | sort -%}{%- assign trail = trail | concat: next_link -%}{%- endif -%}
+      {%- if leaf_link -%}{%- assign next_link = leaf_link | sort -%}{%- assign trail = trail | concat: next_link -%}{%- endif -%}
+      {%- for item in trail -%}
+        {%- liquid
+          assign breadcrumb_position = breadcrumb_position | plus: 1
+          assign item_url = item.url
+          assign prefix = item_url | slice: 0, 1
+          if prefix == '/'
+            assign item_url = item_url | prepend: shop.url
+          endif
+        -%}
+        ,{"@type":"ListItem","position":{{ breadcrumb_position }},"name":{{ item.title | json }},"item":{{ item_url | json }}}
+      {%- endfor -%}
+    {%- endif -%}
+    ,{"@type":"ListItem","position":{{ breadcrumb_position | plus: 1 }},"name":{{ context_product.title | json }},"item":{{ context_product.url | prepend: shop.url | json }}}
+  ]}
+  {%- endcapture -%}
+  {%- capture escaped_lt -%}\u003c{%- endcapture -%}
+  <script type="application/ld+json">{{ breadcrumb_json | replace: '<', escaped_lt }}</script>
 {%- else -%}
   {%- if heading_mode == 'collection' -%}
   <div class="collection-context collection-context--heading page-width">

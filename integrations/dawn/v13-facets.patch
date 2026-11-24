@@ -1,0 +1,55 @@
+--- a/snippets/facets.liquid
++++ b/snippets/facets.liquid
+@@ -445,7 +445,7 @@
+   >
+     <details class="mobile-facets__disclosure disclosure-has-popup">
+       <summary class="mobile-facets__open-wrapper focus-offset">
+-        <span class="mobile-facets__open{% if filter_type == 'drawer' and enable_filtering == false %} medium-hide large-up-hide{% endif %}">
++        <span class="mobile-facets__open{% if filter_type == 'drawer' and enable_filtering == false and group_drawer_sort != true %} medium-hide large-up-hide{% endif %}">
+           <span class="svg-wrapper">
+             {{- 'icon-filter.svg' | inline_asset_content -}}
+           </span>
+@@ -459,7 +459,11 @@
+             {%- endif -%}
+           </span>
+           <span class="mobile-facets__open-label button-label small-hide">
+-            {%- if enable_filtering -%}
++            {%- if group_drawer_sort and enable_sorting and enable_filtering -%}
++              {{ 'products.facets.filter_and_sort' | t }}
++            {%- elsif group_drawer_sort and enable_sorting -%}
++              {{ 'products.facets.sort_button' | t }}
++            {%- elsif enable_filtering -%}
+               {{ 'products.facets.filter_button' | t }}
+             {%- endif -%}
+           </span>
+@@ -485,7 +489,11 @@
+                   {%- endif -%}
+                 </h2>
+                 <h2 class="mobile-facets__heading small-hide">
+-                  {%- if enable_filtering -%}
++                  {%- if group_drawer_sort and enable_sorting and enable_filtering -%}
++                    {{ 'products.facets.filter_and_sort' | t }}
++                  {%- elsif group_drawer_sort and enable_sorting -%}
++                    {{ 'products.facets.sort_button' | t }}
++                  {%- elsif enable_filtering -%}
+                     {{ 'products.facets.filter_button' | t }}
+                   {%- endif -%}
+                 </h2>
+@@ -719,7 +727,7 @@
+               {%- if enable_sorting -%}
+                 <div
+                   id="Details-Mobile-SortBy-{{ section.id }}"
+-                  class="mobile-facets__details js-filter{% if filter_type == 'drawer' %} medium-hide large-up-hide{% endif %}"
++                  class="mobile-facets__details js-filter{% if filter_type == 'drawer' and group_drawer_sort != true %} medium-hide large-up-hide{% endif %}"
+                   data-index="mobile-{{ forloop.index }}"
+                 >
+                   <div class="mobile-facets__summary">
+@@ -823,7 +831,7 @@
+     </facet-remove>
+   </div>
+   {% comment %} Sort, product count and filter pills at the end when filter is type of Drawer for the correct tabbing order {% endcomment %}
+-  {%- if enable_sorting and filter_type == 'drawer' -%}
++  {%- if enable_sorting and filter_type == 'drawer' and group_drawer_sort != true -%}
+     <facet-filters-form class="facets small-hide">
+       <form id="FacetSortDrawerForm" class="facets__form">
+         <div class="facet-filters sorting caption small-hide">

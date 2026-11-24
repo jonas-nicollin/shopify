@@ -1,0 +1,20 @@
+--- a/config/settings_schema.json
++++ b/config/settings_schema.json
+@@ -1510,15 +1510,8 @@
+       {
+         "type": "link_list",
+         "id": "catalog_navigation_menu",
+-        "label": "Shared catalogue menu",
+-        "info": "Used by the Header, Product grid and Product breadcrumbs. Leave blank to use each section’s existing menu."
+-      },
+-      {
+-        "type": "text",
+-        "id": "catalog_model_path",
+-        "label": "Product model metafield",
+-        "default": "custom.model",
+-        "info": "For stable breadcrumbs. Root category collections must also have a Navigation product type value (custom.navigation_type)."
++        "label": "Breadcrumbs menu",
++        "info": "Defines the collection hierarchy for breadcrumbs and contextual collection navigation. Independent of the Header main menu. Products use collection membership; an optional Breadcrumb collection selects their preferred path."
+       }
+     ]
+   }

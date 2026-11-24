@@ -1,4 +1,4 @@
-<div class="page-width">
+<div class="color-{{ section.settings.color_scheme }}">
   {% render 'collection-banner', current_collection: collection, banner_settings: section.settings %}
 </div>
 
@@ -9,54 +9,52 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Uses the current collection title, description and image. Without an image, the banner becomes a text introduction. Keep only one collection H1 on the page."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_collection_description",
-      "default": true,
-      "label": "Show description"
+      "content": "Uses each collection’s own image, title and description. The title is the page H1. Without an image, the introduction remains within the site margins."
     },
     {
       "type": "checkbox",
       "id": "show_collection_image",
+      "label": "Show collection image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "label": "Show description",
       "default": false,
-      "label": "Show collection image"
+      "info": "Displays the current collection description with its title."
     },
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Image override",
-      "info": "Optional. Applies to every collection using this template; connect a dynamic source for collection-specific media."
-    },
-    {
-      "type": "select",
-      "id": "text_position",
-      "label": "Text placement",
-      "default": "overlay",
-      "options": [
-        {
-          "value": "overlay",
-          "label": "Over image, bottom center"
-        },
-        {
-          "value": "below",
-          "label": "Below image, left aligned"
-        }
-      ]
+      "type": "checkbox",
+      "id": "prioritize_image_loading",
+      "label": "Prioritize image loading",
+      "info": "Enable only for the hero section at the top of the page, once per page. Applies only to the first block's image; videos are unaffected.",
+      "default": false
     },
     {
       "type": "select",
-      "id": "desktop_ratio",
-      "label": "Desktop image ratio",
-      "default": "21 / 9",
+      "id": "media_height",
+      "label": "Media height",
+      "default": "medium",
       "options": [
         {
-          "value": "adapt",
-          "label": "Adapt to image"
+          "value": "small",
+          "label": "Small"
         },
         {
-          "value": "square",
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        },
+        {
+          "value": "full",
+          "label": "Full height"
+        },
+        {
+          "value": "1 / 1",
           "label": "1:1"
         },
         {
@@ -80,7 +78,7 @@
           "label": "5:4"
         },
         {
-          "value": "portrait",
+          "value": "4 / 5",
           "label": "4:5"
         },
         {
@@ -90,86 +88,140 @@
         {
           "value": "9 / 16",
           "label": "9:16"
-        },
-        {
-          "value": "21 / 9",
-          "label": "21:9"
         }
       ]
     },
     {
-      "type": "select",
-      "id": "mobile_ratio",
-      "label": "Mobile image ratio",
-      "default": "portrait",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "Adapt to image"
-        },
-        {
-          "value": "square",
-          "label": "1:1"
-        },
-        {
-          "value": "3 / 2",
-          "label": "3:2"
-        },
-        {
-          "value": "2 / 3",
-          "label": "2:3"
-        },
-        {
-          "value": "4 / 3",
-          "label": "4:3"
-        },
-        {
-          "value": "3 / 4",
-          "label": "3:4"
-        },
-        {
-          "value": "5 / 4",
-          "label": "5:4"
-        },
-        {
-          "value": "portrait",
-          "label": "4:5"
-        },
-        {
-          "value": "16 / 9",
-          "label": "16:9"
-        },
-        {
-          "value": "9 / 16",
-          "label": "9:16"
-        },
-        {
-          "value": "21 / 9",
-          "label": "21:9"
-        }
-      ]
+      "type": "checkbox",
+      "id": "enable_overlay",
+      "label": "Enable protection overlay",
+      "default": true
     },
     {
       "type": "range",
-      "id": "overlay_opacity",
-      "label": "Bottom overlay opacity",
+      "id": "image_overlay_opacity",
       "min": 0,
       "max": 90,
       "step": 5,
       "unit": "%",
-      "default": 80
+      "label": "Image overlay opacity",
+      "default": 50
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "light",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "default": "bottom-left",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "default": "h1",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        },
+        {
+          "value": "hxl",
+          "label": "Extra large"
+        }
+      ]
     },
     {
       "type": "color_scheme",
-      "id": "overlay_color_scheme",
-      "label": "Image overlay colors",
-      "default": "scheme-3",
-      "info": "Choose contrasting text and background colors. The background color supplies the bottom gradient."
+      "id": "banner_color_scheme",
+      "label": "Base colors",
+      "default": "scheme-1",
+      "info": "Light text uses the background color; dark text and the protection overlay use the foreground color."
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Text introduction colors",
+      "label": "Section colors",
       "default": "scheme-1"
     }
   ]

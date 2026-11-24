@@ -6,13 +6,13 @@ Target: Dawn 15.2.0. This library is not a complete client theme. Install select
 | --- | --- | --- |
 | Shared product gallery | `snippets/card-product.liquid`, `product-card-gallery.liquid`, `media-aspect-ratio.liquid`, `product-badge-one-of-a-kind.liquid` | Merge the shared card with any host changes; add global settings below |
 | Product grid with optional editorial media | `sections/main-collection-product-grid.liquid` plus shared card modules | Replace the existing grid; follow the v0.5 template migration |
-| Contextual collection navigation | `snippets/collection-context.liquid`, `collection-path.liquid` | Select Theme settings > Catalogue navigation; see the v0.11 migration |
-| Collection banner | `snippets/collection-banner.liquid`, `media-aspect-ratio.liquid`; optionally `sections/main-collection-banner.liquid` | Add the Product grid block for placement after filters, or use the independent section; see the v0.12 migration |
-| Product breadcrumbs | `sections/product-breadcrumbs.liquid` and navigation snippets | First section in the footer group, shared catalogue menu; renders only on products |
+| Contextual collection navigation | `snippets/collection-context.liquid`, `collection-path.liquid` | Select Theme settings > Catalogue navigation; see the v0.13 migration |
+| Collection banner | `snippets/collection-banner.liquid`; optionally `sections/main-collection-banner.liquid` | Enable Product grid > Collection banner for placement after filters, or use the independent section; see the v0.13 migration |
+| Product breadcrumbs | `sections/product-breadcrumbs.liquid` and navigation snippets | First section in the footer group, Breadcrumbs menu; renders only on products |
 | Product Group Variants | `snippets/product-group-variants.liquid` | Render from main-product's existing block case; retain its schema |
 | One of a kind badge | `snippets/product-badge-one-of-a-kind.liquid` | Shared card renders it in both native badge locations |
 | Currency label | `snippets/currency-label.liquid` | Merge `currency-label.patch` into the shared country picker |
-| Header menu images | `snippets/menu-promotions.liquid`, `media-aspect-ratio.liquid` | Merge the three `menu-images-header*.patch` files; configure optional Header blocks and their shared ratio |
+| Header menu promotions | `snippets/menu-promotions.liquid`, `media-aspect-ratio.liquid` | Merge the three `menu-images-header*.patch` files; then the v0.13 patches; configure image/video blocks and their shared ratio |
 | Header height | `assets/total-header-height-variable.js` | Load once in layout, after the body content |
 | Legacy collection pagination | `assets/ajaxinate.min.js` | Existing native grid initialization and filter reinitialization; do not activate on the consolidated Product grid |
 | Editorial push / dispatch / gift options | Corresponding files under `sections/` | Optional section installation; existing data contracts remain |
@@ -46,6 +46,8 @@ Apply the [v0.11 migration](migration-v11.md) for shared navigation, stable brea
 Apply the [v0.12 migration](migration-v12.md) for an optional collection banner after the filters and a separate category label above the family navigation.
 
 Apply the [v0.10 migration](migration-v10.md) for menu image motion, the Header image ratio, header-style relocation and the direct product media picker.
+
+Apply the [v0.13 migration](migration-v13.md) after the historical patches above. It replaces the v0.11 breadcrumb algorithm and secondary menu, and moves the v0.12 banner block settings into Product grid.
 
 ## Header-height contract
 

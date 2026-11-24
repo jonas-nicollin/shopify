@@ -24,14 +24,14 @@ test('root View all and missing collections do not invent relationships',async()
   assert.equal((await engine.renderFile('collection-context',{...context,mode:'navigation',current_collection:{handle:'unknown'}})).trim(),'');
 });
 const product={ title:'Lungo <Pearl>',collections:[{handle:'necklaces',all_products_count:70},{handle:'grape',all_products_count:29},{handle:'lungo-grape',all_products_count:4}] };
-test('direct product arrival chooses narrower collection; context and explicit choice have priority',async()=>{
-  const data={...context,current_collection:null,context_product:product,mode:'breadcrumbs'};
+test('membership uses the common parent until an explicit primary collection selects a branch',async()=>{
+  const data={...context,current_collection:null,context_product:{...product,url:'/products/example'},mode:'breadcrumbs'};
   const render=async d=>new JSDOM(await engine.renderFile('collection-context',d)).window.document;
   let doc=await render(data);
-  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Lungo Grape','Lungo <Pearl>']);
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Lungo <Pearl>']);
   doc=await render({...data,current_collection:{handle:'grape'}});
-  assert.equal(doc.querySelectorAll('li')[2].textContent,'Grape');
-  doc=await render({...data,current_collection:{handle:'grape'},context_product:{...product,metafields:{custom:{breadcrumb_collection:{value:{handle:'lungo-grape'}}}}}});
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Lungo <Pearl>']);
+  doc=await render({...data,context_product:{...product,url:'/products/example',metafields:{custom:{breadcrumb_collection:{value:{handle:'lungo-grape'}}}}}});
   assert.equal(doc.querySelectorAll('li')[2].textContent,'Lungo Grape');
   assert.equal(doc.querySelectorAll('pearl').length,0);
 });
@@ -44,7 +44,7 @@ test('three-level menus remain one row and have complete breadcrumbs',async()=>{
   assert.equal(doc.querySelector('[aria-current=page]').textContent,'Grape');
   assert.deepEqual([...doc.querySelectorAll('nav a')].map(a=>a.textContent),['Shop all','New In','One of a kind','Grape','Lungo Grape']);
   const crumb=new JSDOM(await engine.renderFile('collection-context',{...context,menu:nested,mode:'breadcrumbs',current_collection:{handle:'grape'},context_product:product})).window.document;
-  assert.deepEqual([...crumb.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Main collection','Grape','Lungo <Pearl>']);
+  assert.deepEqual([...crumb.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Main collection','Lungo <Pearl>']);
 });
 test('editorial field supports direct image/video, metaobject and safe fallback',async()=>{
   const source=fs.readFileSync(path.join(__dirname,'../sections/main-collection-product-grid.liquid'),'utf8');
@@ -68,23 +68,6 @@ test('currency code is not repeated when its symbol is identical',async()=>{
   }
 });
 
-test('shared catalogue breadcrumbs ignore campaign arrival and use type then model',async()=>{
-  const category=link('Necklaces','necklaces',[link('Shop all','necklaces'),link('One of a kind','unique'),link('Grape','grape')]);
-  category.object={metafields:{custom:{navigation_type:{value:'Necklace'}}}};
-  const shared={links:[link('New in','holiday'),category,link('Bracelets','bracelets')]};
-  const p={...product,type:'Necklace',collections:[{handle:'holiday',all_products_count:1},{handle:'grape',all_products_count:90}],metafields:{custom:{model:{value:'Grape'}}}};
-  const data={...context,settings:{catalog_navigation_menu:shared},mode:'breadcrumbs',context_product:p,current_collection:{handle:'holiday'}};
-  const doc=new JSDOM(await engine.renderFile('collection-context',data)).window.document;
-  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Grape','Lungo <Pearl>']);
-  const urlMenu={links:shared.links.map(item=>({...item,object:undefined}))};
-  const fromUrl=new JSDOM(await engine.renderFile('collection-context',{...data,settings:{catalog_navigation_menu:urlMenu},collections:{necklaces:category.object}})).window.document;
-  assert.deepEqual([...fromUrl.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Grape','Lungo <Pearl>']);
-  const withoutModel=new JSDOM(await engine.renderFile('collection-context',{...data,context_product:{...p,metafields:{}}})).window.document;
-  assert.deepEqual([...withoutModel.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Lungo <Pearl>']);
-  const override=new JSDOM(await engine.renderFile('collection-context',{...data,context_product:{...p,metafields:{custom:{breadcrumb_collection:{value:{handle:'holiday'}}}}}})).window.document;
-  assert.deepEqual([...override.querySelectorAll('li')].map(e=>e.textContent),['Example','New in','Lungo <Pearl>']);
-});
-
 test('shared menu self-link supplies Shop all only once; campaigns stay at root',async()=>{
   const shared={links:[link('New in','holiday'),link('Necklaces','necklaces',[link('Shop all','necklaces'),link('Grape','grape')])]};
   const data={...context,settings:{catalog_navigation_menu:shared},mode:'navigation',heading_mode:'collection',current_collection:{handle:'necklaces',title:'Necklaces'}};
@@ -97,4 +80,27 @@ test('shared menu self-link supplies Shop all only once; campaigns stay at root'
   assert.equal(campaign.querySelector('nav'),null);
   const unmatched=new JSDOM(await engine.renderFile('collection-context',{...data,current_collection:{handle:'unlisted',title:'Seasonal selection'}})).window.document;
   assert.equal(unmatched.querySelector('h1').textContent,'Seasonal selection');
+});
+
+test('generic tree supports an independent category, no Model, and one-of-a-kind membership',async()=>{
+  const tree={links:[link('Furniture','furniture',[link('Shop all','furniture'),link('Unique pieces','unique'),link('Chairs','chairs',[link('Dining','dining')])]),link('Lighting','lighting')]};
+  const render=async(handles,primary)=>new JSDOM(await engine.renderFile('collection-context',{menu:tree,mode:'breadcrumbs',shop:{name:'Workshop',url:'https://example.com'},routes:{root_url:'/en/'},current_collection:{handle:'campaign'},context_product:{title:'Design </script> chair',url:'/products/chair',collections:handles.map(handle=>({handle})),metafields:{custom:{breadcrumb_collection:{value:primary?{handle:primary}:null}}}}})).window.document;
+  let doc=await render(['furniture','unique']);
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Workshop','Furniture','Unique pieces','Design </script> chair']);
+  const structured=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
+  assert.deepEqual(structured.itemListElement.map(x=>x.name),[...doc.querySelectorAll('li')].map(e=>e.textContent));
+  assert.deepEqual(structured.itemListElement.map(x=>x.position),[1,2,3,4]);
+  assert.equal(structured.itemListElement[0].item,'https://example.com/en/');
+  assert.equal(structured.itemListElement[3].item,'https://example.com/products/chair');
+  assert.equal(doc.querySelectorAll('script').length,1);
+  doc=await render(['furniture','chairs','dining']);
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent).slice(0,-1),['Workshop','Furniture','Chairs','Dining']);
+  doc=await render(['unique','dining']);
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent).slice(0,-1),['Workshop','Furniture']);
+  doc=await render(['unique','lighting']);
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent).slice(0,-1),['Workshop']);
+  doc=await render(['unique','dining'],'dining');
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent).slice(0,-1),['Workshop','Furniture','Chairs','Dining']);
+  doc=await render(['unique'],'dining');
+  assert.equal(doc.querySelectorAll('li')[2].textContent,'Unique pieces');
 });

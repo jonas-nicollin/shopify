@@ -23,3 +23,36 @@ test('menu image ratio is shared, with per-image natural proportions in adapt mo
   assert.ok(html.includes('--promotion-ratio:'+expected));
  }
 });
+
+test('video-only promotions use a poster and a separate accessible playback control',async()=>{
+ engine.registerFilter('video_tag',()=>'<video muted loop playsinline preload="none"><source src="/clip.mp4"></video>');
+ const videoBlock=block('','Motion',null);videoBlock.settings.video={preview_image:{src:'/poster.jpg',aspect_ratio:1.5}};
+ const doc=new JSDOM(await engine.parseAndRender(markup,{menu_path:'',blocks:[videoBlock]})).window.document;
+ assert.equal(doc.querySelector('img').getAttribute('src'),'/poster.jpg');
+ assert.equal(doc.querySelector('video'),null);
+ assert.ok(doc.querySelector('template').content.querySelector('video'));
+ assert.equal(doc.querySelector('button').closest('a'),null);
+ assert.equal(doc.querySelectorAll('a').length,1);
+});
+
+test('menu videos load only in the visible panel and pause on close, hidden page and reduced motion',async()=>{
+ const dom=new JSDOM('<details><div class="menu-feature-panel"><figure class="menu-promotions__card"><span><template data-promotion-video><video></video></template></span><menu-promotion-video><button aria-label="Play video: Motion" hidden><span data-promotion-play></span><span data-promotion-pause hidden></span></button></menu-promotion-video></figure></div></details>',{runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window;let observer;const motion=new w.EventTarget();motion.matches=false;w.matchMedia=()=>motion;
+ w.IntersectionObserver=class{constructor(cb){this.cb=cb;observer=this;}observe(){}disconnect(){}};
+ let pauses=0,plays=0;
+ Object.defineProperty(w.HTMLMediaElement.prototype,'paused',{get(){return this._paused!==false;}});
+ w.HTMLMediaElement.prototype.play=function(){plays++;this._paused=false;this.dispatchEvent(new w.Event('play'));return Promise.resolve();};
+ w.HTMLMediaElement.prototype.pause=function(){pauses++;this._paused=true;this.dispatchEvent(new w.Event('pause'));};
+ w.eval(source.split('{% javascript %}')[1].split('{% endjavascript %}')[0]);
+ await new Promise(resolve=>w.requestAnimationFrame(resolve));
+ const control=w.document.querySelector('menu-promotion-video'),panel=w.document.querySelector('.menu-feature-panel'),details=w.document.querySelector('details');
+ observer.cb([{isIntersecting:true}]);assert.equal(w.document.querySelector('video'),null);
+ details.open=true;panel.setAttribute('data-menu-panel-active','');control.sync();await Promise.resolve();
+ assert.equal(plays,1);assert.equal(control.video.paused,false);assert.equal(control.button.getAttribute('aria-pressed'),'true');
+ details.open=false;control.sync();assert.equal(control.video.paused,true);
+ details.open=true;panel.removeAttribute('data-menu-panel-active');control.sync();assert.equal(control.video.paused,true);
+ panel.setAttribute('data-menu-panel-active','');motion.matches=true;control.sync();assert.equal(control.video.paused,true);
+ control.button.click();await Promise.resolve();assert.equal(control.video.paused,false);
+ Object.defineProperty(w.document,'hidden',{value:true,configurable:true});control.sync();assert.equal(control.video.paused,true);
+ assert.ok(pauses>0);dom.window.close();
+});

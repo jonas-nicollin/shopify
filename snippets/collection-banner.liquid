@@ -1,52 +1,88 @@
-{% comment %}Shared by the collection banner section and Product grid's optional banner block. Exactly one caller should supply the collection H1.{% endcomment %}
+{% comment %}
+Collection-owned content with Editorial push's height, positioning and overlay controls.
+Shared by Product grid and the optional standalone section. One caller supplies the H1.
+{% endcomment %}
 {%- liquid
   assign banner_image = nil
   if banner_settings.show_collection_image
-    assign banner_image = banner_settings.image | default: current_collection.image
+    assign banner_image = current_collection.image
   endif
-  assign overlay = false
-  if banner_image and banner_image != blank and banner_settings.text_position != 'below'
-    assign overlay = true
+  assign has_image = false
+  if banner_image and banner_image != blank
+    assign has_image = true
   endif
-  assign banner_scheme = banner_settings.color_scheme
-  if overlay
-    assign banner_scheme = banner_settings.overlay_color_scheme | default: banner_scheme
+  assign media_height = banner_settings.media_height | default: 'medium'
+  assign desktop_height = '66vh'
+  assign mobile_height = '50vh'
+  assign media_ratio = 'auto'
+  case media_height
+    when 'small'
+      assign desktop_height = '50vh'
+      assign mobile_height = '40vh'
+    when 'medium'
+    when 'large'
+      assign desktop_height = 'calc(100vh - var(--total-header-height, 0px))'
+      assign mobile_height = '75vh'
+    when 'full'
+      assign desktop_height = '100vh'
+      assign mobile_height = '75vh'
+    else
+      assign desktop_height = '0px'
+      assign mobile_height = '0px'
+      assign media_ratio = media_height
+  endcase
+  assign position = banner_settings.content_position | default: 'bottom-left' | split: '-'
+  assign vertical_position = 'flex-end'
+  if position[0] == 'top'
+    assign vertical_position = 'flex-start'
+  elsif position[0] == 'middle'
+    assign vertical_position = 'center'
   endif
-  assign desktop_ratio = banner_settings.desktop_ratio | default: '21 / 9'
-  assign mobile_ratio = banner_settings.mobile_ratio | default: 'portrait'
+  assign horizontal_position = 'flex-start'
+  if position[1] == 'center'
+    assign horizontal_position = 'center'
+  elsif position[1] == 'right'
+    assign horizontal_position = 'flex-end'
+  endif
+  assign image_loading = 'lazy'
+  assign image_priority = 'auto'
+  if banner_settings.prioritize_image_loading
+    assign image_loading = 'eager'
+    assign image_priority = 'high'
+  endif
 -%}
-{%- capture desktop_aspect -%}{% render 'media-aspect-ratio', ratio: desktop_ratio, media: banner_image %}{%- endcapture -%}
-{%- capture mobile_aspect -%}{% render 'media-aspect-ratio', ratio: mobile_ratio, media: banner_image %}{%- endcapture -%}
-<div class="collection-banner{% if banner_image and banner_image != blank %} collection-banner--media{% endif %}{% if overlay %} collection-banner--overlay{% endif %} color-{{ banner_scheme }}" style="--collection-banner-ratio:{{ desktop_aspect | strip }};--collection-banner-mobile-ratio:{{ mobile_aspect | strip }};--collection-banner-overlay:{{ banner_settings.overlay_opacity | default: 80 | divided_by: 100.0 }}">
-  {% if banner_image and banner_image != blank %}
+<div class="collection-banner{% if has_image %} collection-banner--media collection-banner--{{ banner_settings.text_color | default: 'light' }}{% if banner_settings.enable_overlay %} collection-banner--overlay{% endif %}{% endif %} color-{{ banner_settings.banner_color_scheme | default: 'scheme-1' }}" data-position="{{ position[0] }}" style="--collection-banner-height:{{ desktop_height }};--collection-banner-mobile-height:{{ mobile_height }};--collection-banner-ratio:{{ media_ratio }};--collection-banner-overlay:{{ banner_settings.image_overlay_opacity | default: 50 | divided_by: 100.0 }};--collection-banner-align:{{ vertical_position }};--collection-banner-justify:{{ horizontal_position }};--collection-banner-text-align:{{ banner_settings.text_alignment | default: 'left' }}">
+  {% if has_image %}
     <div class="collection-banner__media">
-      {{ banner_image | image_url: width: 3200 | image_tag: widths: '375,550,750,1100,1500,2000,2400,3200', sizes: '(min-width: 750px) 100vw, calc(100vw - 30px)', loading: 'eager', fetchpriority: 'high' }}
+      {{ banner_image | image_url: width: 3840 | image_tag: widths: '375,550,750,1100,1500,2000,2400,3200,3840', sizes: '100vw', loading: image_loading, fetchpriority: image_priority }}
     </div>
   {% endif %}
-  <div class="collection-banner__content">
-    <h1 class="collection-banner__title">{{ current_collection.title | escape }}</h1>
-    {% if banner_settings.show_collection_description and current_collection.description != blank %}
-      <div class="collection-banner__description rte">{{ current_collection.description }}</div>
-    {% endif %}
+  <div class="collection-banner__content{% unless has_image %} page-width{% endunless %}">
+    <div class="collection-banner__content-inner">
+      <h1 class="collection-banner__title {{ banner_settings.heading_size | default: 'h1' }}">{{ current_collection.title | escape }}</h1>
+      {% if banner_settings.show_collection_description and current_collection.description != blank %}
+        <div class="collection-banner__description rte">{{ current_collection.description }}</div>
+      {% endif %}
+    </div>
   </div>
 </div>
 
 {% stylesheet %}
-.collection-banner {position:relative;isolation:isolate;color:rgb(var(--color-foreground));background:rgb(var(--color-background));overflow-wrap:anywhere}
-.collection-banner--overlay {display:grid;grid-template-columns:minmax(0,1fr)}
-.collection-banner--overlay::after {content:'';grid-area:1/1;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(var(--color-background),0) 30%,rgba(var(--color-background),var(--collection-banner-overlay)) 100%)}
-.collection-banner__media {position:relative;aspect-ratio:var(--collection-banner-mobile-ratio);min-width:0;overflow:hidden}
-@media(min-width:750px){.collection-banner__media {aspect-ratio:var(--collection-banner-ratio)}}
-.collection-banner--overlay .collection-banner__media {grid-area:1/1}
-.collection-banner__media img {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.collection-banner__content {position:relative;padding:2.4rem 0}
-@media(min-width:750px){.collection-banner__content {padding:3.2rem}}
-.collection-banner--overlay .collection-banner__content {grid-area:1/1;align-self:end;z-index:2;text-align:center;padding:3.2rem 2rem}
-@media(min-width:750px){.collection-banner--overlay .collection-banner__content {padding:4.8rem}}
-.collection-banner__title {color:inherit;margin:0;font-family:var(--font-heading-family);font-style:var(--font-heading-style);font-weight:var(--font-heading-weight);font-size:calc(var(--font-heading-scale) * 2.8rem);line-height:1.2}
-@media(min-width:750px){.collection-banner__title {font-size:calc(var(--font-heading-scale) * 3.6rem)}}
-.collection-banner__description {max-width:65ch;margin-block-start:2rem}
-.collection-banner--overlay .collection-banner__description {margin-inline:auto}
-.collection-banner__description > :first-child {margin-top:0}
-.collection-banner__description > :last-child {margin-bottom:0}
+.collection-banner {position:relative;isolation:isolate;min-width:0;color:rgb(var(--color-foreground));background:rgb(var(--color-background));overflow-wrap:anywhere}
+.collection-banner--media {display:grid;grid-template-columns:minmax(0,1fr);min-height:var(--collection-banner-mobile-height);aspect-ratio:var(--collection-banner-ratio);overflow:hidden}
+@media(min-width:750px){.collection-banner--media {min-height:var(--collection-banner-height)}}
+.collection-banner.collection-banner--light {color:rgb(var(--color-background))}
+.collection-banner.collection-banner--dark {color:rgb(var(--color-foreground))}
+.collection-banner--overlay::after {content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(var(--color-foreground),0) 0%,rgba(var(--color-foreground),0) 50%,rgba(var(--color-foreground),var(--collection-banner-overlay)) 100%)}
+.collection-banner--overlay[data-position="top"]::after {transform:rotate(180deg)}
+.collection-banner--overlay[data-position="middle"]::after {background:rgba(var(--color-foreground),var(--collection-banner-overlay))}
+.collection-banner__media {position:absolute;inset:0;z-index:1}
+.collection-banner__media img {display:block;width:100%;height:100%;object-fit:cover}
+.collection-banner__content {position:relative;padding-block:3rem}
+.collection-banner--media .collection-banner__content {grid-area:1/1;z-index:3;display:flex;align-items:var(--collection-banner-align);justify-content:var(--collection-banner-justify);padding:3rem 2rem;pointer-events:none}
+@media(min-width:750px){.collection-banner--media .collection-banner__content {padding:4.5rem 3rem}}
+.collection-banner__content-inner {width:100%;max-width:54rem;min-width:0;text-align:var(--collection-banner-text-align);pointer-events:auto}
+.collection-banner .collection-banner__title {color:inherit;margin:0}
+.collection-banner__description {margin-top:1rem}
+.collection-banner__description p {margin:0}
 {% endstylesheet %}

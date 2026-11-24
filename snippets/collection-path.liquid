@@ -1,42 +1,17 @@
 {% comment %}
-Returns zero-based menu indexes (root|child|grandchild). A menu defines hierarchy;
-collection handles are used only to match resources, never to invent parents.
-With a shared catalogue menu, products use a stable type/model path, independent
-of their arrival URL. Root collections declare custom.navigation_type. A child
-matches custom.model by its title or optional custom.navigation_model override.
-The explicit custom.breadcrumb_collection override always has priority.
-Without the shared menu, legacy selection remains compatible.
+Returns root|child|grandchild indexes. Collections match menu resources directly.
+Products use collection membership only, independent of arrival URL or taxonomy.
+An explicit primary collection resolves branches; otherwise keep their common ancestor.
+A repeated ancestor URL (for example Shop all) never adds a breadcrumb level.
 {% endcomment %}
 {%- liquid
-  assign target = current_collection
-  assign stable_path = false
-  if context_product != blank
-    assign target = context_product.metafields.custom.breadcrumb_collection.value | default: current_collection
-    if settings.catalog_navigation_menu != blank
-      assign stable_path = true
-      assign target = context_product.metafields.custom.breadcrumb_collection.value
-    endif
-  endif
-  assign best_count = 999999999
-  assign exact_match = false
   assign result = ''
-  assign stable_result = ''
-  assign product_type = context_product.type | strip | downcase
-  assign model_path = settings.catalog_model_path | default: 'custom.model' | split: '.'
-  assign product_model = context_product.metafields[model_path[0]][model_path[1]].value | handleize
+  assign paths = ''
+  assign preferred_paths = ''
+  assign primary_handle = context_product.metafields.custom.breadcrumb_collection.value.handle
 -%}
 {%- for root_link in menu.links -%}
   {%- assign root_index = forloop.index0 -%}
-  {%- liquid
-    assign type_matches = false
-    assign root_handle = root_link.url | split: '?' | first | split: '#' | first | split: '/' | last
-    assign root_collection = collections[root_handle] | default: root_link.object
-    assign root_type = root_collection.metafields.custom.navigation_type.value | strip | downcase
-    if stable_path and root_type != blank and root_type == product_type and stable_result == blank
-      assign type_matches = true
-    endif
-  -%}
-  {%- if type_matches -%}{%- capture stable_result -%}{{ root_index }}|-1|-1{%- endcapture -%}{%- endif -%}
   {%- assign root_array = root_link | sort -%}
   {%- assign children = root_array | concat: root_link.links -%}
   {%- for child_link in children -%}
@@ -46,44 +21,97 @@ Without the shared menu, legacy selection remains compatible.
     {%- for candidate in candidates -%}
       {%- liquid
         assign grandchild_index = forloop.index0 | minus: 1
-        assign candidate_path = candidate.url | split: '?' | first | split: '#' | first
-        assign candidate_handle = candidate_path | split: '/' | last
+        assign candidate_url = candidate.url | split: '?' | first | split: '#' | first
+        assign candidate_handle = candidate_url | split: '/' | last
+        assign root_url = root_link.url | split: '?' | first | split: '#' | first
+        assign child_url = child_link.url | split: '?' | first | split: '#' | first
+        assign duplicate = false
+        if child_index >= 0 and candidate_url == root_url
+          assign duplicate = true
+        elsif grandchild_index >= 0 and candidate_url == child_url
+          assign duplicate = true
+        endif
         assign match = false
-        if candidate_path contains '/collections/'
-          if target != blank and candidate_handle == target.handle and exact_match == false
-            assign match = true
-            assign exact_match = true
-          elsif context_product != blank and exact_match == false and stable_path == false
+        if candidate_url contains '/collections/' and duplicate == false
+          if context_product != blank
             for member in context_product.collections
-              if member.handle == candidate_handle and member.all_products_count < best_count
-                assign best_count = member.all_products_count
+              if member.handle == candidate_handle
                 assign match = true
+                break
               endif
             endfor
-          endif
-          if type_matches and child_index >= 0 and product_model != blank
-            assign family_collection = collections[candidate_handle] | default: candidate.object
-            assign family_model = family_collection.metafields.custom.navigation_model.value | default: candidate.title | handleize
-            if family_model == product_model
-              for member in context_product.collections
-                if member.handle == candidate_handle
-                  capture stable_result
-                    echo root_index
-                    echo '|'
-                    echo child_index
-                    echo '|'
-                    echo grandchild_index
-                  endcapture
-                  break
-                endif
-              endfor
-            endif
+          elsif current_collection.handle == candidate_handle and result == blank
+            assign match = true
           endif
         endif
       -%}
-      {%- if match -%}{%- capture result -%}{{ root_index }}|{{ child_index }}|{{ grandchild_index }}{%- endcapture -%}{%- endif -%}
+      {%- if match -%}
+        {%- capture candidate_indexes -%}{{ root_index }}|{{ child_index }}|{{ grandchild_index }}{%- endcapture -%}
+        {%- if context_product == blank -%}
+          {%- assign result = candidate_indexes -%}
+        {%- else -%}
+          {%- assign paths = paths | append: candidate_indexes | append: ';' -%}
+          {%- if candidate_handle == primary_handle -%}{%- assign preferred_paths = preferred_paths | append: candidate_indexes | append: ';' -%}{%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
     {%- endfor -%}
   {%- endfor -%}
 {%- endfor -%}
-{%- if stable_path and exact_match == false -%}{%- assign result = stable_result -%}{%- endif -%}
+{%- if context_product != blank -%}
+  {%- liquid
+    if preferred_paths != blank
+      assign paths = preferred_paths
+    endif
+    assign candidates = paths | split: ';'
+    assign initialized = false
+    assign common_root = -1
+    assign common_child = -1
+    assign common_leaf = -1
+  -%}
+  {%- for candidate in candidates -%}
+    {%- liquid
+      assign indexes = candidate | split: '|'
+      assign r = indexes[0] | plus: 0
+      assign c = indexes[1] | plus: 0
+      assign g = indexes[2] | plus: 0
+      assign ancestor = false
+    -%}
+    {%- comment -%}Ignore a matching parent when a matching descendant represents it.{%- endcomment -%}
+    {%- for other in candidates -%}
+      {%- liquid
+        assign other_indexes = other | split: '|'
+        assign other_r = other_indexes[0] | plus: 0
+        assign other_c = other_indexes[1] | plus: 0
+        assign other_g = other_indexes[2] | plus: 0
+        if r == other_r
+          if c == -1 and other_c >= 0
+            assign ancestor = true
+          elsif c == other_c and g == -1 and other_g >= 0
+            assign ancestor = true
+          endif
+        endif
+      -%}
+    {%- endfor -%}
+    {%- unless ancestor -%}
+      {%- liquid
+        if initialized == false
+          assign common_root = r
+          assign common_child = c
+          assign common_leaf = g
+          assign initialized = true
+        elsif common_root != r
+          assign common_root = -1
+          assign common_child = -1
+          assign common_leaf = -1
+        elsif common_child != c
+          assign common_child = -1
+          assign common_leaf = -1
+        elsif common_leaf != g
+          assign common_leaf = -1
+        endif
+      -%}
+    {%- endunless -%}
+  {%- endfor -%}
+  {%- if common_root >= 0 -%}{%- capture result -%}{{ common_root }}|{{ common_child }}|{{ common_leaf }}{%- endcapture -%}{%- endif -%}
+{%- endif -%}
 {{- result -}}

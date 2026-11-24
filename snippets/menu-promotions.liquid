@@ -11,26 +11,35 @@
 {%- assign card_index = 0 -%}
 {%- capture cards -%}
   {%- for block in blocks -%}
-    {%- if block.type == 'menu_image' and block.settings.image != blank -%}
+    {%- assign promotion_image = block.settings.image | default: block.settings.video.preview_image -%}
+    {%- if block.type == 'menu_image' and promotion_image != blank -%}
       {%- capture block_key -%}
         {%- assign block_parts = block.settings.menu_path | split: '>' -%}
         {%- for part in block_parts -%}{{ part | strip | downcase }}{%- unless forloop.last -%}>{%- endunless -%}{%- endfor -%}
       {%- endcapture -%}
       {%- if block_key == panel_key -%}
-        {%- assign promotion_alt = block.settings.image.alt | default: block.settings.title -%}
+        {%- assign promotion_alt = promotion_image.alt | default: block.settings.title -%}
         {%- if block.settings.link != blank and block.settings.title != blank -%}{%- assign promotion_alt = '' -%}{%- endif -%}
-        {%- capture card_ratio -%}{% render 'media-aspect-ratio', ratio: image_ratio, media: block.settings.image %}{%- endcapture -%}
+        {%- capture card_ratio -%}{% render 'media-aspect-ratio', ratio: image_ratio, media: promotion_image %}{%- endcapture -%}
         <figure class="menu-promotions__card" style="--promotion-ratio:{{ card_ratio | strip }};--promotion-order:{{ card_index | at_most: 5 }}" {{ block.shopify_attributes }}>
           {%- if block.settings.link != blank -%}
             <a class="menu-promotions__link link link--text" href="{{ block.settings.link | escape }}"{% if block.settings.title == blank and promotion_alt == blank %} aria-label="{{ shop.name | escape }}"{% endif %}>
           {%- endif -%}
           <span class="menu-promotions__media">
-          {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 960, 1200', sizes: '(min-width: 990px) 360px, (min-width: 750px) 340px, 90vw', alt: promotion_alt, class: 'menu-promotions__image' }}
+          {{ promotion_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 960, 1200', sizes: '(min-width: 990px) 360px, (min-width: 750px) 340px, 90vw', alt: promotion_alt, class: 'menu-promotions__image' }}
+          {% if block.settings.video != blank %}<template data-promotion-video>{{ block.settings.video | video_tag: preload: 'none', loop: true, muted: true, playsinline: true, controls: false }}</template>{% endif %}
           </span>
           {%- if block.settings.title != blank -%}
             <span class="menu-promotions__title">{{ block.settings.title | escape }}</span>
           {%- endif -%}
           {%- if block.settings.link != blank -%}</a>{%- endif -%}
+          {% if block.settings.video != blank %}
+            <menu-promotion-video>
+              <button class="menu-promotions__video-toggle" type="button" aria-label="Play video: {{ block.settings.title | default: promotion_image.alt | default: shop.name | escape }}" aria-pressed="false" hidden>
+                <span data-promotion-play>{{ 'icon-play.svg' | inline_asset_content }}</span><span data-promotion-pause hidden>{{ 'icon-pause.svg' | inline_asset_content }}</span>
+              </button>
+            </menu-promotion-video>
+          {% endif %}
         </figure>
         {%- assign card_index = card_index | plus: 1 -%}
       {%- endif -%}
@@ -105,6 +114,7 @@
     }
   }
   .menu-promotions__card {
+    position: relative;
     min-width: 0;
     margin: 0;
   }
@@ -137,6 +147,7 @@
     text-decoration: none;
   }
   .menu-promotions__media {
+    position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: var(--promotion-ratio, 0.75);
@@ -168,6 +179,12 @@
     font: inherit;
     line-height: 1.4;
   }
+  .menu-promotions__media video {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+  menu-promotion-video {display:contents}
+  .menu-promotions__video-toggle {position:absolute;inset:1rem 1rem auto auto;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:rgba(var(--color-background),.85);color:rgb(var(--color-foreground));cursor:pointer}
+  .menu-promotions__video-toggle[hidden],.menu-promotions__video-toggle [hidden] {display:none}
+  .menu-promotions__video-toggle svg {width:14px;height:14px}
+  .menu-promotions__video-toggle:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 {% endstylesheet %}
 
 {% javascript %}
@@ -205,6 +222,87 @@
         const promotions = current?.querySelector(':scope > .menu-promotions');
         drawer.classList.toggle('menu-drawer--media', Boolean(promotions));
         drawer.classList.toggle('menu-drawer--media-wide', Boolean(promotions && promotions.children.length > 1));
+      }
+    });
+  }
+  if (!customElements.get('menu-promotion-video')) {
+    customElements.define('menu-promotion-video', class extends HTMLElement {
+      connectedCallback() {
+        this.frame = requestAnimationFrame(() => this.mount());
+      }
+      mount() {
+        this.card = this.closest('.menu-promotions__card');
+        this.template = this.card?.querySelector('[data-promotion-video]');
+        this.button = this.querySelector('button');
+        if (!this.template || !this.button) return;
+        this.events = new AbortController();
+        const options = {signal:this.events.signal};
+        this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+        this.panel = this.closest('.menu-feature-panel');
+        this.details = [];
+        for (let parent=this.parentElement;parent;parent=parent.parentElement) {
+          if (parent.tagName === 'DETAILS') this.details.push(parent);
+        }
+        this.onChange = () => this.sync();
+        this.details.forEach(details => details.addEventListener('toggle',this.onChange,options));
+        document.addEventListener('visibilitychange',this.onChange,options);
+        this.motion.addEventListener('change',this.onChange,options);
+        if (this.panel) {
+          this.mutations = new MutationObserver(this.onChange);
+          this.mutations.observe(this.panel,{attributes:true,attributeFilter:['data-menu-panel-active']});
+        }
+        this.observer = new IntersectionObserver(entries => {
+          this.inView = entries.some(entry=>entry.isIntersecting);
+          this.sync();
+        },{threshold:0.05});
+        this.observer.observe(this.card);
+        this.button.hidden=false;
+        this.label=this.button.getAttribute('aria-label').replace(/^Play video: /,'');
+        this.button.addEventListener('click',()=>{
+          const isPlaying = this.video && !this.video.paused;
+          this.userPaused=Boolean(isPlaying);
+          this.userPlay=!isPlaying;
+          this.sync();
+        },options);
+        this.sync();
+      }
+      isVisible() {
+        return this.inView && !document.hidden && this.details.every(details=>details.open) && (!this.panel || this.panel.hasAttribute('data-menu-panel-active'));
+      }
+      sync() {
+        const visible=this.isVisible();
+        const shouldPlay=visible && !this.userPaused && (!this.motion.matches || this.userPlay);
+        if (!visible) this.userPlay=false;
+        if (shouldPlay && !this.video) {
+          this.template.parentElement.append(this.template.content.cloneNode(true));
+          this.video=this.template.parentElement.querySelector('video');
+          if (!this.video) return;
+          this.video.muted=true;
+          this.video.addEventListener('play',()=>this.updateButton(),{signal:this.events.signal});
+          this.video.addEventListener('pause',()=>this.updateButton(),{signal:this.events.signal});
+        }
+        if (!this.video) return;
+        if (shouldPlay && this.video.paused) {
+          const attempt=this.attempt=(this.attempt || 0)+1;
+          this.video.play()?.then(()=>{
+            if (!this.isConnected || attempt!==this.attempt || !this.isVisible()) this.video.pause();
+          }).catch(()=>this.updateButton());
+        } else if (!shouldPlay) {
+          this.attempt=(this.attempt || 0)+1;
+          this.video.pause();
+        }
+      }
+      updateButton() {
+        const playing=Boolean(this.video && !this.video.paused);
+        this.button.setAttribute('aria-pressed',String(playing));
+        this.button.setAttribute('aria-label',`${playing?'Pause':'Play'} video: ${this.label}`);
+        this.button.querySelector('[data-promotion-play]').hidden=playing;
+        this.button.querySelector('[data-promotion-pause]').hidden=!playing;
+      }
+      disconnectedCallback() {
+        cancelAnimationFrame(this.frame);
+        this.events?.abort();this.observer?.disconnect();this.mutations?.disconnect();
+        this.video?.pause();
       }
     });
   }

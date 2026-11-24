@@ -1,0 +1,69 @@
+--- a/assets/base.css
++++ b/assets/base.css
+@@ -401,10 +401,13 @@
+ 
+ /* base */
+ 
++:root { --site-gutter: 4.266vw; }
++@media screen and (min-width: 750px) { :root { --site-gutter: 3.333vw; } }
++
+ .page-width {
+   max-width: var(--page-width);
+   margin: 0 auto;
+-  padding: 0 1.5rem;
++  padding: 0 var(--site-gutter);
+ }
+ 
+ body:has(.section-header .drawer-menu) .announcement-bar-section .page-width {
+@@ -421,19 +424,19 @@
+ }
+ 
+ .utility-bar__grid.page-width {
+-  padding-left: 3rem;
+-  padding-right: 3rem;
++  padding-left: var(--site-gutter);
++  padding-right: var(--site-gutter);
+ }
+ 
+ @media screen and (min-width: 750px) {
+   .page-width {
+-    padding: 0 5rem;
++    padding: 0 var(--site-gutter);
+   }
+ 
+   .header.page-width,
+   .utility-bar__grid.page-width {
+-    padding-left: 3.2rem;
+-    padding-right: 3.2rem;
++    padding-left: var(--site-gutter);
++    padding-right: var(--site-gutter);
+   }
+ 
+   .page-width--narrow {
+@@ -445,14 +448,14 @@
+   }
+ 
+   .page-width-tablet {
+-    padding: 0 5rem;
++    padding: 0 var(--site-gutter);
+   }
+ }
+ 
+ @media screen and (min-width: 990px) {
+   .header:not(.drawer-menu).page-width {
+-    padding-left: 5rem;
+-    padding-right: 5rem;
++    padding-left: var(--site-gutter);
++    padding-right: var(--site-gutter);
+   }
+ 
+   .page-width--narrow {
+@@ -462,7 +465,7 @@
+ 
+   .page-width-desktop {
+     max-width: var(--page-width);
+-    padding: 0 5rem;
++    padding: 0 var(--site-gutter);
+   }
+ }
+ 

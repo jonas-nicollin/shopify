@@ -1,0 +1,22 @@
+--- a/snippets/header-dropdown-menu.liquid
++++ b/snippets/header-dropdown-menu.liquid
+@@ -1,10 +1,6 @@
+ {%- liquid
+   assign menu = menu | default: section.settings.menu
+   assign header_links = menu.links
+-  assign secondary_start = header_links.size | plus: 1
+-  if secondary_menu != blank
+-    assign header_links = header_links | concat: secondary_menu.links
+-  endif
+ -%}
+ {% comment %}
+   Renders a standard dropdown style menu for the header.
+@@ -16,7 +12,7 @@
+ <nav class="header__inline-menu">
+   <ul class="list-menu list-menu--inline" role="list">
+     {%- for link in header_links -%}
+-      <li{% if forloop.index == secondary_start and secondary_start > 1 %} class="header__secondary-menu-start"{% endif %}>
++      <li{% if section.settings.menu_group_start != blank and link.title == section.settings.menu_group_start and forloop.first == false %} class="header__menu-group-start"{% endif %}>
+         {%- if link.links != blank -%}
+           <header-menu>
+             <details id="Details-HeaderMenu-{{ forloop.index }}">
