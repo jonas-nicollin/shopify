@@ -1,0 +1,24 @@
+--- a/header-dropdown-menu.liquid
++++ b/header-dropdown-menu.liquid
+@@ -12,7 +12,20 @@
+ <nav class="header__inline-menu">
+   <ul class="list-menu list-menu--inline" role="list">
+     {%- for link in header_links -%}
+-      <li{% if section.settings.menu_group_start != blank and link.title == section.settings.menu_group_start and forloop.first == false %} class="header__menu-group-start"{% endif %}>
++      {%- liquid
++          assign menu_group_starts = section.settings.menu_group_start | split: ','
++          assign starts_menu_group = false
++          unless forloop.first
++            for group_label in menu_group_starts
++              assign normalized_group_label = group_label | strip
++              if normalized_group_label != blank and normalized_group_label == link.title
++                assign starts_menu_group = true
++                break
++              endif
++            endfor
++          endunless
++        -%}
++        <li{% if starts_menu_group %} class="header__menu-group-start"{% endif %}>
+         {%- if link.links != blank -%}
+           <header-menu>
+             <details id="Details-HeaderMenu-{{ forloop.index }}">

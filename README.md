@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.13.0**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.0**.
 
 ## Install into a draft
 
@@ -23,13 +23,15 @@ Each section contains its Liquid, schema, styles and scripts. Reusable snippets 
 
 One Product grid supports optional editorial image/video tiles, numbered pagination or automatic loading, horizontal/vertical/drawer filters, sorting, optional product count, configurable columns, image ratios and full-width layout.
 
+Collection banners are optional. Without a banner, the category context and family navigation remain, and the current collection gets one compact H1. Editorial videos play automatically when visible, unless reduced motion is requested; play/pause remains available.
+
 Enable **Product grid > Collection banner**, after Section padding and before Editorial media. The current collection owns the image, H1 and description; presentation follows Editorial push (height/ratios, position, alignment, heading size, light/dark text and protection overlay). The banner spans the available layout width and becomes a text introduction when no image is available. Drawer and horizontal layouts span the browser width; vertical desktop facets keep the banner beside the sidebar. The optional standalone section shares the renderer; enable only one banner/H1 owner. See [the v0.13 migration](docs/migration-v13.md).
 
-Full-width products have no lateral gutter. Navigation, filter controls and product count retain the central site gutter: 4.266vw below 750px and 3.333vw above. Drawer sorting appears inside the Filter and sort panel.
+Full-width products have no lateral gutter. Navigation, filter controls and product count retain the central site gutter: 4.266vw below 750px and 3.333vw above. Drawer sorting appears inside the Filter panel.
 
 Editorial positions follow the result order and Shopify pagination offset. The interval accepts every integer from 4 to 32; it counts products independently of the number of columns. Configure **Product media field** with `namespace.key` for a direct image/video file, or `namespace.key.field` for a media field in a metaobject. Empty or unsupported values fall back to the product's second image, then its featured image. Hosted Shopify videos are supported; external-video URLs and list references are not.
 
-A configurable Breadcrumbs menu supplies one contextual row and stable product breadcrumbs. The Header uses its own complete Main menu, with an optional gap before a named item. Breadcrumbs use menu ancestry and actual collection membership, with an optional primary collection; they do not depend on product taxonomy fields. The row stays below visible header regions; its title scrolls away. Existing sticky-filter settings determine whether filters remain below it. Links scroll horizontally with gradient-backed directional buttons when they overflow. A lone Shop all row is omitted. Sticky behavior is disabled when the grid fits the available viewport. Navigation keeps the normal page width independently of full-width products. See [the navigation contract](docs/collection-navigation.md).
+A configurable Breadcrumbs menu supplies one contextual row and stable product breadcrumbs. The Header uses its own complete Main menu, with an optional gap before one or more comma-separated item labels. Breadcrumbs use menu ancestry and actual collection membership, with an optional primary collection; they do not depend on product taxonomy fields. The row stays below visible header regions; its title scrolls away. Existing sticky-filter settings determine whether filters remain below it. Links scroll horizontally with gradient-backed directional buttons when they overflow. A lone Shop all row is omitted. Sticky behavior is disabled when the grid fits the available viewport. Navigation keeps the normal page width independently of full-width products. See [the navigation contract](docs/collection-navigation.md).
 
 ## Shared product cards
 
@@ -52,6 +54,8 @@ See [the v0.10 migration](docs/migration-v10.md) for the shared Header image rat
 See [the v0.11 migration](docs/migration-v11.md) for the shared catalogue, secondary Header menu, stable breadcrumbs and optional collection H1.
 
 See [the v0.13 migration](docs/migration-v13.md) for section-level collection banners, true full-width products, menu-based breadcrumbs with structured data, one Header menu and hosted promotion videos. Earlier migration documents describe their respective historical versions.
+
+See [the v0.14 migration](docs/migration-v14.md) for compact collection headings, simplified settings, multiple menu gaps and edge-to-edge Featured collection.
 
 ## Validation
 

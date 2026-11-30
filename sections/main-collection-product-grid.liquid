@@ -46,18 +46,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 {%- liquid
   assign collection_banner = section.settings.show_collection_banner
-  assign context_heading = section.settings.collection_title_mode
+  assign context_heading = 'automatic'
   if collection_banner
     assign context_heading = 'category_label'
   endif
 -%}
-<product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="{{ section.settings.editorial_video_autoplay }}" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
+<product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="true" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
   {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection, heading_mode: context_heading, show_description: section.settings.show_collection_description %}
   {%- paginate collection.products by section.settings.products_per_page -%}
     <div class="catalog-grid__layout{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
       {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
-        <aside class="facets-wrapper{% unless section.settings.filter_type == 'vertical' %} page-width{% endunless %}" id="main-collection-filters" data-id="{{ section.id }}" aria-label="{{ 'products.facets.filter_and_sort' | t | escape }}">
+        <aside class="facets-wrapper{% unless section.settings.filter_type == 'vertical' %} page-width{% endunless %}" id="main-collection-filters" data-id="{{ section.id }}" aria-label="{{ 'products.facets.filter_button' | t | escape }}">
           {% capture filters_markup %}
             {% render 'facets', results: collection, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_type, paginate: paginate, group_drawer_sort: true %}
           {% endcapture %}
@@ -547,27 +547,6 @@ if (!customElements.get('product-catalog')) {
       "info": "Used only when Theme settings > Catalogue navigation > Breadcrumbs menu is empty."
     },
     {
-      "type": "select",
-      "id": "collection_title_mode",
-      "label": "Collection heading",
-      "default": "context",
-      "options": [
-        {
-          "value": "collection",
-          "label": "Collection title (H1)"
-        },
-        {
-          "value": "context",
-          "label": "Category title (H2)"
-        },
-        {
-          "value": "none",
-          "label": "None"
-        }
-      ],
-      "info": "Used when Show collection banner is off. With the banner enabled, the category label appears here and the banner supplies the H1 after the filters."
-    },
-    {
       "type": "checkbox",
       "id": "enable_filtering",
       "default": true,
@@ -934,14 +913,6 @@ if (!customElements.get('product-catalog')) {
       "max": 32,
       "step": 1,
       "default": 16,
-      "visible_if": "{{ section.settings.enable_editorial }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "editorial_video_autoplay",
-      "label": "Autoplay videos",
-      "default": true,
-      "info": "Paused outside the viewport and when reduced motion is requested.",
       "visible_if": "{{ section.settings.enable_editorial }}"
     }
   ],

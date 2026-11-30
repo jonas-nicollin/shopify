@@ -1,0 +1,62 @@
+--- a/featured-collection.liquid
++++ b/featured-collection.liquid
+@@ -35,6 +35,27 @@
+       padding-top: {{ section.settings.padding_top }}px;
+       padding-bottom: {{ section.settings.padding_bottom }}px;
+     }
++  }
++
++  #collection-{{ section.id }} > .collection__title {
++    padding-inline: var(--site-gutter, 1.5rem);
++  }
++  #collection-{{ section.id }}.collection--full-width > slider-component {
++    --desktop-margin-left-first-item: 0px;
++    max-width: none;
++    padding-inline: 0;
++  }
++  #collection-{{ section.id }}.collection--full-width > slider-component > .product-grid {
++    margin-inline: 0;
++    padding-inline: 0;
++    scroll-padding-inline: 0;
++  }
++  #collection-{{ section.id }}.collection--full-width > slider-component > .product-grid::after {
++    padding-inline: 0;
++  }
++  #collection-{{ section.id }}.collection--full-width > slider-component > .product-grid > .grid__item:first-child {
++    margin-inline-start: 0;
++    scroll-margin-inline-start: 0;
+   }
+ {%- endstyle -%}
+ 
+@@ -72,16 +93,9 @@
+           {{ section.settings.title }}
+         </h2>
+       {%- endif -%}
+-      {%- if section.settings.description != blank
+-        or section.settings.show_description
+-        and section.settings.collection.description != empty
+-      -%}
++      {%- if section.settings.description != blank -%}
+         <div class="collection__description {{ section.settings.description_style }} rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+-          {%- if section.settings.show_description -%}
+-            {{ section.settings.collection.description }}
+-          {%- else -%}
+-            {{ section.settings.description -}}
+-          {%- endif %}
++          {{ section.settings.description -}}
+         </div>
+       {%- endif -%}
+     </div>
+@@ -248,12 +262,6 @@
+       "label": "t:sections.featured-collection.settings.description.label"
+     },
+     {
+-      "type": "checkbox",
+-      "id": "show_description",
+-      "label": "t:sections.featured-collection.settings.show_description.label",
+-      "default": false
+-    },
+-    {
+       "type": "select",
+       "id": "description_style",
+       "label": "t:sections.featured-collection.settings.description_style.label",

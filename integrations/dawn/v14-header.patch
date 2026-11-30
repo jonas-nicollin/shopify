@@ -1,0 +1,33 @@
+--- a/header.liquid
++++ b/header.liquid
+@@ -1069,8 +1069,8 @@
+     {
+       "type": "text",
+       "id": "menu_group_start",
+-      "label": "Space before menu item",
+-      "info": "Optional. Enter a top-level label exactly as it appears in the main menu. Adds spacing before that item; no extra menu is needed."
++      "label": "Space before menu items",
++      "info": "Separate menu labels with commas."
+     },
+     {
+       "type": "select",
+@@ -1292,8 +1292,7 @@
+         {
+           "type": "text",
+           "id": "menu_path",
+-          "label": "Menu level",
+-          "info": "Choose where this promotion appears. Leave blank for the main drawer. For a submenu, copy its menu label; for a deeper level, separate the labels with > (for example: Category > Subcategory). Use the same labels as in your menu."
++          "label": "Menu level"
+         },
+         {
+           "type": "image_picker",
+@@ -1303,8 +1302,7 @@
+         {
+           "type": "video",
+           "id": "video",
+-          "label": "Video",
+-          "info": "Optional; takes priority over the image. Aim for 5–10 seconds and 2–5 MB, without sound. The image can provide a custom poster."
++          "label": "Video"
+         },
+         {
+           "type": "text",

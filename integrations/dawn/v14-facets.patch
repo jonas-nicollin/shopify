@@ -1,0 +1,38 @@
+--- a/facets.liquid
++++ b/facets.liquid
+@@ -451,7 +451,7 @@
+           </span>
+           <span class="mobile-facets__open-label button-label medium-hide large-up-hide">
+             {%- if enable_filtering and enable_sorting -%}
+-              {{ 'products.facets.filter_and_sort' | t }}
++              {{ 'products.facets.filter_button' | t }}
+             {%- elsif enable_filtering -%}
+               {{ 'products.facets.filter_button' | t }}
+             {%- elsif enable_sorting -%}
+@@ -460,7 +460,7 @@
+           </span>
+           <span class="mobile-facets__open-label button-label small-hide">
+             {%- if group_drawer_sort and enable_sorting and enable_filtering -%}
+-              {{ 'products.facets.filter_and_sort' | t }}
++              {{ 'products.facets.filter_button' | t }}
+             {%- elsif group_drawer_sort and enable_sorting -%}
+               {{ 'products.facets.sort_button' | t }}
+             {%- elsif enable_filtering -%}
+@@ -481,7 +481,7 @@
+               <div class="mobile-facets__header-inner">
+                 <h2 class="mobile-facets__heading medium-hide large-up-hide">
+                   {%- if enable_filtering and enable_sorting -%}
+-                    {{ 'products.facets.filter_and_sort' | t }}
++                    {{ 'products.facets.filter_button' | t }}
+                   {%- elsif enable_filtering -%}
+                     {{ 'products.facets.filter_button' | t }}
+                   {%- elsif enable_sorting -%}
+@@ -490,7 +490,7 @@
+                 </h2>
+                 <h2 class="mobile-facets__heading small-hide">
+                   {%- if group_drawer_sort and enable_sorting and enable_filtering -%}
+-                    {{ 'products.facets.filter_and_sort' | t }}
++                    {{ 'products.facets.filter_button' | t }}
+                   {%- elsif group_drawer_sort and enable_sorting -%}
+                     {{ 'products.facets.sort_button' | t }}
+                   {%- elsif enable_filtering -%}

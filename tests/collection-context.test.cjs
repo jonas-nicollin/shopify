@@ -104,3 +104,26 @@ test('generic tree supports an independent category, no Model, and one-of-a-kind
   doc=await render(['unique'],'dining');
   assert.equal(doc.querySelectorAll('li')[2].textContent,'Unique pieces');
 });
+
+test('automatic collection heading keeps ancestry and exactly one current H1 without a banner',async()=>{
+ const shared={links:[link('New in','holiday'),link('Necklaces','necklaces',[link('Shop all','necklaces'),link('Bubble','bubble')])]};
+ for(const [handle,title,parent] of [['bubble','Bubble','Necklaces'],['necklaces','Necklaces',null],['holiday','Holiday Collection',null],['unlisted','Other selection',null]]){
+  const doc=new JSDOM(await engine.renderFile('collection-context',{menu:shared,mode:'navigation',heading_mode:'automatic',current_collection:{handle,title,description:'<p>Useful description.</p>'},show_description:true})).window.document;
+  assert.equal(doc.querySelectorAll('h1').length,1);assert.equal(doc.querySelector('h1').textContent,title);
+  assert.equal(doc.querySelectorAll('.collection-context__description').length,1);
+  if(parent){assert.equal(doc.querySelector('p.collection-context__title').textContent,parent);assert.equal(doc.querySelector('[aria-current="page"]').textContent,title);}
+ }
+});
+
+test('all header adapters match multiple comma-separated labels and preserve the first item',async()=>{
+ for(const name of ['header-drawer','header-mega-menu','header-dropdown-menu']){
+  const diff=fs.readFileSync(path.join(__dirname,'../integrations/dawn/v14-'+name+'.patch'),'utf8');
+  const added=diff.split('\n').filter(line=>line.startsWith('+')&&!line.startsWith('+++')).map(line=>line.slice(1)).join('\n');
+  const block=added.match(/\{%- liquid[\s\S]*?<li[^\n]+>/)[0];
+  const template='{% for link in links %}'+block+'{{link.title}}</li>{% endfor %}';
+  for(const [labels,expected] of [['About',['About']],[' New In, About, , Stockists ',['About','Stockists']],['Abo',[]],['',[]]]){
+   const html=await engine.parseAndRender(template,{links:['New In','Necklaces','About','Contact','Stockists'].map(title=>({title})),section:{settings:{menu_group_start:labels}}});
+   assert.deepEqual([...new JSDOM(html).window.document.querySelectorAll('.header__menu-group-start')].map(e=>e.textContent),expected,name);
+  }
+ }
+});

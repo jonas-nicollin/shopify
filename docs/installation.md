@@ -70,3 +70,5 @@ The badge appears for available products whose `custom.sub_collection.value`, tr
 Duplicate the exact working theme and export a ZIP before an upgrade. Add the new Dawn version as a separate draft. Check Shopify's message about which code edits were carried over, then compare this manifest and reapply missing modules/hooks. Retain merchant settings and metaobject definitions. Validate filters, sorting, pagination, shared cards, media, grouped products, badges, header, cart and apps on desktop/mobile. Keep the old theme available; publish only when explicitly requested.
 
 A private full-theme Git repository can improve exact diffs and rollback history, but it is optional. It does not make Dawn merges automatic. See [development method](development-method.md).
+
+Apply the [v0.14 migration](migration-v14.md) after v0.13 for compact collection headings, simplified controls and the native Featured collection width patch.
