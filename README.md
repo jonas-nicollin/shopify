@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.0**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.1**.
 
 ## Install into a draft
 
@@ -23,7 +23,7 @@ Each section contains its Liquid, schema, styles and scripts. Reusable snippets 
 
 One Product grid supports optional editorial image/video tiles, numbered pagination or automatic loading, horizontal/vertical/drawer filters, sorting, optional product count, configurable columns, image ratios and full-width layout.
 
-Collection banners are optional. Without a banner, the category context and family navigation remain, and the current collection gets one compact H1. Editorial videos play automatically when visible, unless reduced motion is requested; play/pause remains available.
+Collection banners are optional. Without a banner, the category context and family navigation remain, and the active family label carries the H1 with unchanged link styling. Root collections use the existing top heading. No separate title/description introduction is rendered. Editorial videos play automatically when visible, unless reduced motion is requested; play/pause remains available.
 
 Enable **Product grid > Collection banner**, after Section padding and before Editorial media. The current collection owns the image, H1 and description; presentation follows Editorial push (height/ratios, position, alignment, heading size, light/dark text and protection overlay). The banner spans the available layout width and becomes a text introduction when no image is available. Drawer and horizontal layouts span the browser width; vertical desktop facets keep the banner beside the sidebar. The optional standalone section shares the renderer; enable only one banner/H1 owner. See [the v0.13 migration](docs/migration-v13.md).
 
@@ -64,3 +64,5 @@ Run `npm ci` and `npm test` with Node 18 or newer. Behavioral tests cover Liquid
 Follow [the v0.7 acceptance procedure](docs/validation-v7.md) on the actual draft at desktop and mobile widths. Browser viewport checks and simulated touch events do not replace physical-device testing. Real video playback requires a real hosted video.
 
 Keep merchant settings, theme exports, credentials, screenshots and store-specific validation records outside this public library. Review upgrades in a separate draft; see [Dawn upgrades](docs/dawn-upgrades.md).
+
+See [v0.14.1](docs/migration-v14-1.md) for banner-only descriptions and H1 ownership in the active family navigation.

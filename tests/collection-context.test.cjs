@@ -110,7 +110,9 @@ test('automatic collection heading keeps ancestry and exactly one current H1 wit
  for(const [handle,title,parent] of [['bubble','Bubble','Necklaces'],['necklaces','Necklaces',null],['holiday','Holiday Collection',null],['unlisted','Other selection',null]]){
   const doc=new JSDOM(await engine.renderFile('collection-context',{menu:shared,mode:'navigation',heading_mode:'automatic',current_collection:{handle,title,description:'<p>Useful description.</p>'},show_description:true})).window.document;
   assert.equal(doc.querySelectorAll('h1').length,1);assert.equal(doc.querySelector('h1').textContent,title);
-  assert.equal(doc.querySelectorAll('.collection-context__description').length,1);
+  assert.equal(doc.querySelectorAll('.collection-context__description').length,0);
+  assert.equal(doc.querySelector('.collection-context--introduction'),null);
+  if(parent) assert.equal(doc.querySelector('nav h1 a[aria-current=page]').textContent,title);
   if(parent){assert.equal(doc.querySelector('p.collection-context__title').textContent,parent);assert.equal(doc.querySelector('[aria-current="page"]').textContent,title);}
  }
 });
@@ -126,4 +128,19 @@ test('all header adapters match multiple comma-separated labels and preserve the
    assert.deepEqual([...new JSDOM(html).window.document.querySelectorAll('.header__menu-group-start')].map(e=>e.textContent),expected,name);
   }
  }
+});
+
+
+test('navigation heading handles grouped links, hidden parents, duplicate links and banner ownership',async()=>{
+ const grouped={links:[link('Furniture','furniture',[link('Chairs','chairs',[link('Dining','dining'),link('Dining','dining')])])]};
+ const render=async(handle,heading_mode='automatic')=>new JSDOM(await engine.renderFile('collection-context',{menu:grouped,mode:'navigation',heading_mode,current_collection:{handle,title:handle==='chairs'?'Chairs':'Dining',description:'<p>Hidden without banner</p>'},show_description:true})).window.document;
+ const leaf=await render('dining');
+ assert.equal(leaf.querySelectorAll('h1').length,1);
+ assert.equal(leaf.querySelector('nav h1').textContent,'Dining');
+ const parent=await render('chairs');
+ assert.equal(parent.querySelectorAll('h1').length,1);
+ assert.equal(parent.querySelector('.collection-context--heading h1').textContent,'Chairs');
+ const banner=await render('dining','category_label');
+ assert.equal(banner.querySelectorAll('h1').length,0);
+ assert.equal(banner.querySelector('.collection-context__description'),null);
 });

@@ -31,7 +31,7 @@ A collection page matches its destination in the menu. Root self-links supply la
 
 ## Titles and structured data
 
-With Product grid > Collection banner enabled, the category label is a paragraph above the family row; the current collection's actual H1 and description appear in the banner after the filters. Without it, the existing collection-heading control applies. Enable only one H1-owning banner section. Descriptions are merchant-authored and may remain empty.
+With Product grid > Collection banner enabled, the category label is a paragraph above the family row; the current collection's actual H1 and description appear in the banner after the filters. Without it, the active family link carries the H1, styled like its siblings, and there is no repeated title or description below the row. Roots and unmatched collections use their existing top title as H1. If a grouped menu omits the current parent from its flattened row, its collection title supplies the top H1 instead. The navigation label should clearly name the collection. Enable only one H1-owning banner section. Descriptions are merchant-authored and may remain empty.
 
 Place Product breadcrumbs first in the footer group; it renders only on products. Its server-rendered links and `BreadcrumbList` JSON-LD share the exact selected path, with absolute structured-data URLs and escaped JSON. Google can use this hierarchy to understand a page's place in the site and display a breadcrumb result; eligibility is not a guarantee of display or ranking. See [Google's breadcrumb documentation](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 

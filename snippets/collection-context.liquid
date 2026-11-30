@@ -16,6 +16,21 @@
       assign leaf_link = child_link.links[grandchild_index]
     endif
   endif
+  assign heading_in_navigation = false
+  if heading_mode == 'automatic' and path != blank and child_index >= 0
+    for group in root_link.links
+      assign heading_items = group | sort
+      if group.links.size > 0
+        assign heading_items = group.links
+      endif
+      for item in heading_items
+        assign heading_handle = item.url | split: '?' | first | split: '#' | first | split: '/' | last
+        if heading_handle == current_collection.handle
+          assign heading_in_navigation = true
+        endif
+      endfor
+    endfor
+  endif
 -%}
 {%- if mode == 'breadcrumbs' -%}
   <nav class="collection-context collection-context--breadcrumbs page-width" aria-label="Breadcrumb">
@@ -57,11 +72,10 @@
 {%- else -%}
   {%- if heading_mode == 'automatic' -%}
   <div class="collection-context collection-context--heading page-width">
-    {% if path != blank and child_index >= 0 %}
+    {% if heading_in_navigation %}
       <p class="collection-context__title">{{ root_link.title | escape }}</p>
     {% else %}
       <h1 class="collection-context__title">{{ current_collection.title | escape }}</h1>
-      {% if show_description and current_collection.description != blank %}<div class="collection-context__description rte">{{ current_collection.description }}</div>{% endif %}
     {% endif %}
   </div>
   {%- elsif heading_mode == 'collection' -%}
@@ -102,7 +116,14 @@
             {% assign item_path = item.url | split: '?' | first | split: '#' | first %}
             {% assign item_handle = item_path | split: '/' | last %}
             {% if item_path == root_path %}{% continue %}{% endif %}
-            <li><a href="{{ item.url | escape }}"{% if item_handle == current_collection.handle %} aria-current="page"{% endif %}>{{ item.title | escape }}</a></li>
+            {% liquid
+              assign item_is_heading = false
+              if heading_in_navigation and item_handle == current_collection.handle and navigation_heading_rendered != true
+                assign item_is_heading = true
+                assign navigation_heading_rendered = true
+              endif
+            %}
+            <li>{% if item_is_heading %}<h1 class="collection-context__navigation-title">{% endif %}<a href="{{ item.url | escape }}"{% if item_handle == current_collection.handle %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>{% if item_is_heading %}</h1>{% endif %}</li>
           {% endfor %}
         {% endfor %}
       </ul>
@@ -111,12 +132,6 @@
       </div>
     </nav>
   </collection-navigation>
-  {%- endif -%}
-  {%- if heading_mode == 'automatic' and path != blank and child_index >= 0 -%}
-  <div class="collection-context collection-context--introduction page-width">
-    <h1 class="collection-context__collection-title">{{ current_collection.title | escape }}</h1>
-    {% if show_description and current_collection.description != blank %}<div class="collection-context__description rte">{{ current_collection.description }}</div>{% endif %}
-  </div>
   {%- endif -%}
 {%- endif -%}
 
@@ -129,14 +144,12 @@
 .collection-context .collection-context__title {margin: 0 0 2.4rem;font-size: calc(var(--font-heading-scale) * 2.8rem);font-weight: inherit;font-style: inherit;letter-spacing: normal}
 @media (min-width: 750px) {.collection-context .collection-context__title {margin-bottom: 3.2rem;font-size: calc(var(--font-heading-scale) * 3.6rem)}}
 .collection-context p.collection-context__title {font-family:var(--font-heading-family);font-style:var(--font-heading-style);font-weight:var(--font-heading-weight)}
-.collection-context--introduction {padding-block: 1rem 1.6rem}
-.collection-context__collection-title {margin: 0 0 1.6rem;font-size: calc(var(--font-heading-scale) * 2.2rem)}
-.collection-context__collection-title:only-child {margin-bottom: 0}
 .collection-context__description {max-width: 70ch;margin-block: 0 2.4rem}
 .collection-context__scroll {position: relative;min-width: 0}
 .collection-context__links {display: flex;gap: 2.4rem;list-style: none;padding: 0;margin: 0;overflow-x: auto;overscroll-behavior-inline: contain;scrollbar-width: none;scroll-padding-inline: 44px}
 .collection-context__links::-webkit-scrollbar {display: none}
 .collection-context__links li {flex: 0 0 auto;margin: 0;padding: 0}
+.collection-context__links .collection-context__navigation-title {margin: 0;font: inherit}
 .collection-context__links a {display: block;min-height: 44px;padding: .6rem 0 1rem;text-decoration: none;border-bottom: 1px solid transparent;color: rgba(var(--color-foreground),.65);font: inherit;letter-spacing: normal}
 .collection-context__links a:is(:hover,[aria-current="page"]) {color: rgb(var(--color-foreground));border-bottom-color: currentColor}
 .collection-context__arrow {position: absolute;inset-block: 0;display: flex;align-items: center;justify-content: center;width: 44px;padding: 0;border: 0;color: rgb(var(--color-foreground));cursor: pointer}

@@ -72,3 +72,5 @@ Duplicate the exact working theme and export a ZIP before an upgrade. Add the ne
 A private full-theme Git repository can improve exact diffs and rollback history, but it is optional. It does not make Dawn merges automatic. See [development method](development-method.md).
 
 Apply the [v0.14 migration](migration-v14.md) after v0.13 for compact collection headings, simplified controls and the native Featured collection width patch.
+
+Apply [v0.14.1](migration-v14-1.md) after v0.14 to keep the collection introduction exclusively in the optional banner.
