@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.1**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.2**.
 
 ## Install into a draft
 
@@ -40,6 +40,10 @@ Global Product cards settings enable the gallery and choose its optional Bar or 
 Information text uses a common size and inherited theme typography, with spacing on `card__information`. Badge styling is independent: compact square corners, 1.2rem text, theme color schemes, and a top-left unique-item badge. Stock and sale badges keep their independent schemes. Product rating controls and rendering are removed in v0.7.
 
 The components use Dawn's native prices, quick add, facet markup, accessible drawer, icons, translation keys and color variables. These are Dawn adapters, not a theme-independent replacement. Validate other theme versions separately.
+
+## Optional description disclosure
+
+The optional `description-disclosure` snippet shows an introduction and a Read more / Read less control. Full text remains in the server-rendered HTML and is readable without JavaScript. Installation is opt-in; no existing product data or templates change. See [description disclosure](docs/description-disclosure.md) for an isolated, unassigned draft demo and its publication cleanup.
 
 ## Optional modules
 

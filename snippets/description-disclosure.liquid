@@ -1,0 +1,73 @@
+{% comment %}
+  Optional rich-text disclosure. Pass intro, content, id, more_label, less_label.
+  All copy is server rendered; without JavaScript the full description is visible.
+  The host owns content, translations and the unique instance id.
+{% endcomment %}
+<description-disclosure class="description-disclosure">
+  <div class="description-disclosure__intro rte">{{ intro }}</div>
+  {%- if content != blank -%}
+    <div class="description-disclosure__content rte" id="{{ id | escape }}">{{ content }}</div>
+    <button class="description-disclosure__toggle" type="button" aria-controls="{{ id | escape }}" aria-expanded="true" data-more="{{ more_label | default: 'Read more' | escape }}" data-less="{{ less_label | default: 'Read less' | escape }}" hidden>
+      {{ less_label | default: 'Read less' | escape }}
+    </button>
+  {%- endif -%}
+</description-disclosure>
+
+<style>
+  .description-disclosure { display: block; color: rgb(var(--color-foreground)); }
+  .description-disclosure__intro > :first-child,
+  .description-disclosure__content > :first-child { margin-top: 0; }
+  .description-disclosure__intro > :last-child,
+  .description-disclosure__content > :last-child { margin-bottom: 0; }
+  .description-disclosure__content { margin-top: 1.5rem; }
+  .description-disclosure__content[hidden] { display: none; }
+  .description-disclosure__toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.4rem;
+    margin-top: .5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: .3rem;
+    cursor: pointer;
+  }
+  .description-disclosure__toggle[hidden] { display: none; }
+  .description-disclosure__toggle:focus-visible {
+    outline: .2rem solid currentColor;
+    outline-offset: .3rem;
+  }
+</style>
+<script>
+  if (!customElements.get('description-disclosure')) {
+    customElements.define('description-disclosure', class extends HTMLElement {
+      connectedCallback() {
+        this.frame = requestAnimationFrame(() => {
+          this.content = this.querySelector('.description-disclosure__content');
+          this.button = this.querySelector('.description-disclosure__toggle');
+          if (!this.content || !this.button) return;
+          this.events?.abort();
+          this.events = new AbortController();
+          this.setExpanded(false);
+          this.button.hidden = false;
+          this.button.addEventListener('click', () => {
+            this.setExpanded(this.button.getAttribute('aria-expanded') !== 'true');
+          }, { signal: this.events.signal });
+        });
+      }
+      setExpanded(expanded) {
+        this.content.hidden = !expanded;
+        this.button.setAttribute('aria-expanded', String(expanded));
+        this.button.textContent = expanded ? this.button.dataset.less : this.button.dataset.more;
+      }
+      disconnectedCallback() {
+        cancelAnimationFrame(this.frame);
+        this.events?.abort();
+      }
+    });
+  }
+</script>
