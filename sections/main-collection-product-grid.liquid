@@ -52,7 +52,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   endif
 -%}
 <product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="true" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
-  {% render 'collection-context', menu: section.settings.navigation_menu, mode: 'navigation', current_collection: collection, heading_mode: context_heading, show_description: section.settings.show_collection_description %}
+  {% render 'collection-context', menu: section.settings.navigation_menu, prefer_menu: section.settings.use_section_navigation, mode: 'navigation', current_collection: collection, heading_mode: context_heading, show_description: section.settings.show_collection_description %}
   {%- paginate collection.products by section.settings.products_per_page -%}
     <div class="catalog-grid__layout{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
       {{ 'component-facets.css' | asset_url | stylesheet_tag }}
@@ -543,8 +543,15 @@ if (!customElements.get('product-catalog')) {
     {
       "type": "link_list",
       "id": "navigation_menu",
-      "label": "Fallback navigation menu",
-      "info": "Used only when Theme settings > Catalogue navigation > Breadcrumbs menu is empty."
+      "label": "Navigation menu",
+      "info": "Fallback for the shared menu, unless Use this navigation menu is enabled."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_section_navigation",
+      "default": false,
+      "label": "Use this navigation menu",
+      "info": "Use the selected menu for collection links. Product breadcrumbs keep the shared Catalogue navigation menu."
     },
     {
       "type": "checkbox",

@@ -36,3 +36,7 @@ With Product grid > Collection banner enabled, the category label is a paragraph
 Place Product breadcrumbs first in the footer group; it renders only on products. Its server-rendered links and `BreadcrumbList` JSON-LD share the exact selected path, with absolute structured-data URLs and escaped JSON. Google can use this hierarchy to understand a page's place in the site and display a breadcrumb result; eligibility is not a guarantee of display or ranking. See [Google's breadcrumb documentation](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
 CSS class names have no intrinsic SEO value. Canonicals, metadata, robots rules, Product/Organization markup and content strategy remain separate host responsibilities. This component does not alter collection memberships, rename product URLs or infer taxonomy from product names.
+
+## Optional section navigation — v0.14.4
+
+Product grid > Navigation menu retains the navigation_menu setting ID. The new use_section_navigation checkbox defaults to false, preserving the existing shared-menu/fallback behavior. Enable Use this navigation menu to let the section use its selected menu, including campaign links such as New in. A blank section menu still falls back to the shared menu. Product breadcrumbs always retain the canonical shared menu; promotional memberships therefore do not remove family ancestors. This option chooses navigation links; it does not change collection membership or product order.

@@ -24,6 +24,17 @@ test('root View all and missing collections do not invent relationships',async()
   assert.equal((await engine.renderFile('collection-context',{...context,mode:'navigation',current_collection:{handle:'unknown'}})).trim(),'');
 });
 const product={ title:'Lungo <Pearl>',collections:[{handle:'necklaces',all_products_count:70},{handle:'grape',all_products_count:29},{handle:'lungo-grape',all_products_count:4}] };
+test('optional section campaigns leave canonical product breadcrumbs intact',async()=>{
+  const canonical={links:[link('Necklaces','necklaces',[link('Grape','grape')])]};
+  const promotional={links:[link('Necklaces','necklaces',[link('New in','new-in-necklaces'),link('Grape','grape')])]};
+  const data={...context,menu:promotional,settings:{catalog_navigation_menu:canonical},mode:'navigation',current_collection:{handle:'necklaces'}};
+  const render=async d=>new JSDOM(await engine.renderFile('collection-context',d)).window.document;
+  assert.deepEqual([...(await render(data)).querySelectorAll('nav a')].map(e=>e.textContent),['Shop all','Grape']);
+  assert.deepEqual([...(await render({...data,prefer_menu:true})).querySelectorAll('nav a')].map(e=>e.textContent),['Shop all','New in','Grape']);
+  assert.deepEqual([...(await render({...data,prefer_menu:true,menu:null})).querySelectorAll('nav a')].map(e=>e.textContent),['Shop all','Grape']);
+  const doc=await render({...data,prefer_menu:true,mode:'breadcrumbs',context_product:{title:'Example necklace',url:'/products/example',collections:[{handle:'grape'},{handle:'new-in-necklaces'}]}});
+  assert.deepEqual([...doc.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Grape','Example necklace']);
+});
 test('membership uses the common parent until an explicit primary collection selects a branch',async()=>{
   const data={...context,current_collection:null,context_product:{...product,url:'/products/example'},mode:'breadcrumbs'};
   const render=async d=>new JSDOM(await engine.renderFile('collection-context',d)).window.document;

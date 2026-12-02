@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.3**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.4**.
 
 ## Install into a draft
 
@@ -47,7 +47,7 @@ The optional `description-disclosure` snippet shows an introduction and a Read m
 
 ## Optional product layout
 
-The `product-layout` snippet consolidates main-product styling, supports tall sticky information in both scroll directions and square mobile media with contain sizing. Small Dawn host patches prioritize only the first main-product image. See [product layout and CSS migration](docs/product-layout.md).
+The `product-layout` snippet consolidates main-product styling, supports tall sticky information in both scroll directions and square mobile media with cover sizing and Shopify image focal points. Small Dawn host patches prioritize only the first main-product image. See [product layout and CSS migration](docs/product-layout.md).
 
 ## Optional modules
 

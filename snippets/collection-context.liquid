@@ -1,5 +1,9 @@
-{% comment %}One menu powers one contextual navigation row and product breadcrumbs.{% endcomment %}
-{%- assign menu = settings.catalog_navigation_menu | default: menu -%}
+{% comment %}Canonical breadcrumbs with an optional section menu for collection navigation.{% endcomment %}
+{%- if mode == 'navigation' and prefer_menu -%}
+  {%- assign menu = menu | default: settings.catalog_navigation_menu -%}
+{%- else -%}
+  {%- assign menu = settings.catalog_navigation_menu | default: menu -%}
+{%- endif -%}
 {%- capture path -%}{% render 'collection-path', menu: menu, current_collection: current_collection, context_product: context_product, settings: settings, collections: collections %}{%- endcapture -%}
 {%- liquid
   assign path = path | strip
