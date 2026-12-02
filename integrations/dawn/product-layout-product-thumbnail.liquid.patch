@@ -1,0 +1,22 @@
+--- a/snippets/product-thumbnail.liquid
++++ b/snippets/product-thumbnail.liquid
+@@ -29,6 +29,11 @@
+   unless lazy_load == false
+     assign lazy = 'lazy'
+   endunless
++
++  assign fetch_priority = 'auto'
++  if prioritize_media and lazy_load == false
++    assign fetch_priority = 'high'
++  endif
+ 
+   assign desktop_columns = 1
+   if desktop_layout == 'columns' and media_count > 1
+@@ -83,6 +88,7 @@
+         | image_url: width: 1946
+         | image_tag:
+           class: image_class,
++          fetchpriority: fetch_priority,
+           loading: lazy,
+           sizes: sizes,
+           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'

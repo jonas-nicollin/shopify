@@ -1,6 +1,7 @@
 # Component development
 
 - GitHub main is the source of truth. Keep the authorized Shopify draft synchronized with the reviewed version; do not publish a theme unless requested.
+- Whenever products, collections, taxonomy or URLs change, proactively check SEO and navigation consequences: preserve relevant existing URLs, update affected menus and internal links, breadcrumbs and metadata, add direct 301 redirects only to equivalent destinations, and verify canonical URLs, indexability and sitemap coverage. Check shared/live navigation separately from the draft and record any indexing follow-up. Do not redirect unrelated missing pages to the homepage.
 - Build reusable product grids and cards. Class names and component names must never contain store or client names.
 - Keep each section's Liquid, schema, styles and scripts together. Reusable snippets may contain their own markup, styles and scripts.
 - Order CSS from parent to descendants, with each media query beside the rules it changes.

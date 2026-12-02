@@ -15,6 +15,12 @@
 
 <style>
   .description-disclosure { display: block; color: rgb(var(--color-foreground)); }
+  .description-disclosure[data-expanded="false"] .description-disclosure__intro {
+    max-height: 3lh;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 1lh, transparent 3lh);
+    mask-image: linear-gradient(to bottom, #000 0, #000 1lh, transparent 3lh);
+  }
   .description-disclosure__intro > :first-child,
   .description-disclosure__content > :first-child { margin-top: 0; }
   .description-disclosure__intro > :last-child,
@@ -33,6 +39,7 @@
     font: inherit;
     text-align: start;
     text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: .3rem;
     cursor: pointer;
   }
@@ -60,6 +67,7 @@
         });
       }
       setExpanded(expanded) {
+        this.dataset.expanded = String(expanded);
         this.content.hidden = !expanded;
         this.button.setAttribute('aria-expanded', String(expanded));
         this.button.textContent = expanded ? this.button.dataset.less : this.button.dataset.more;

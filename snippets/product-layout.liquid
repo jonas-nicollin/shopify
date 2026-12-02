@@ -1,0 +1,126 @@
+{% comment %}
+  Dawn 15.2 main-product layout. Render once inside MainProduct, after host styles.
+  Preserves the large 50/50 layout; mobile media fit a square without cropping.
+  Native sticky boundaries contain the information column inside the product.
+{% endcomment %}
+<product-layout data-product-id="MainProduct-{{ section.id }}" hidden></product-layout>
+<style>
+  product-info[id^="MainProduct-"] { padding-top: 0 !important; }
+  @media screen and (min-width: 750px) {
+    product-info[id^="MainProduct-"] { padding-bottom: 12px; }
+    product-info[id^="MainProduct-"] > .page-width { padding-inline: 0; }
+  }
+  product-info[id^="MainProduct-"] .product { letter-spacing: 0; }
+  @media screen and (min-width: 990px) {
+    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__media-wrapper,
+    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__info-wrapper {
+      max-width: 50%;
+      width: calc(50% - var(--grid-desktop-horizontal-spacing) / 2);
+    }
+    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__info-wrapper {
+      padding-inline: 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+  @media screen and (min-width: 750px) {
+    product-info[id^="MainProduct-"] .product__info-wrapper .product__info-container {
+      max-width: 48rem;
+      width: 100%;
+    }
+    product-info[id^="MainProduct-"] .product__info-wrapper .product__column-sticky {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(100svh - var(--total-header-height, 0px));
+      top: var(--product-sticky-top, var(--total-header-height, 0px));
+      bottom: auto;
+    }
+    product-info[id^="MainProduct-"] .product__title h1,
+    product-info[id^="MainProduct-"] .product__title .h1 { font-size: 3.6rem; line-height: 1; }
+  }
+  product-info[id^="MainProduct-"] .product__info-container > div:has(.installment),
+  product-info[id^="MainProduct-"] .product__info-container .installment,
+  product-info[id^="MainProduct-"] .product__info-container > div:empty { display: none; }
+  product-info[id^="MainProduct-"] .product__info-container .product-form,
+  product-info[id^="MainProduct-"] .product__info-container .product__description,
+  product-info[id^="MainProduct-"] .product__info-container .icon-with-text { margin: 0; }
+  product-info[id^="MainProduct-"] .product__info-container .price__container,
+  product-info[id^="MainProduct-"] .product__info-container .product-form__submit { margin-bottom: 0; }
+  product-info[id^="MainProduct-"] .product__info-container .accordion { margin-top: 1.5rem; }
+  product-info[id^="MainProduct-"] .product__info-container .product-form__buttons { max-width: 100%; }
+  product-info[id^="MainProduct-"] .share-button__button { font-size: 1.2rem; font-family: var(--font-body-family); }
+  @media screen and (min-width: 750px) {
+    product-info[id^="MainProduct-"] .product--stacked .product__media-item { width: 100%; max-width: 100%; }
+    product-info[id^="MainProduct-"] .product-media-container.constrain-height { --viewport-offset: 0px; }
+  }
+  product-info[id^="MainProduct-"] .product-media-container.constrain-height.media-fit-contain { width: 100%; }
+  @media screen and (max-width: 749px) {
+    product-info[id^="MainProduct-"] .grid--peek.slider .grid__item:first-of-type { margin-left: 0; }
+    product-info[id^="MainProduct-"] .slider.slider--mobile .slider__slide { padding-top: 0; }
+    product-info[id^="MainProduct-"] .product-media-container {
+      --aspect-ratio: 1;
+      --ratio-percent: 100%;
+      width: 100%;
+      aspect-ratio: 1;
+    }
+    product-info[id^="MainProduct-"] .product-media-container .media { padding-top: 100%; }
+    product-info[id^="MainProduct-"] .product-media-container .media > img { object-fit: contain; }
+  }
+</style>
+<script>
+  if (!customElements.get('product-layout')) {
+    customElements.define('product-layout', class extends HTMLElement {
+      connectedCallback() {
+        if (document.readyState === 'loading') {
+          this.ready = () => this.connectedCallback();
+          document.addEventListener('DOMContentLoaded', this.ready, { once: true });
+          return;
+        }
+        this.frame = requestAnimationFrame(() => {
+          this.product = document.getElementById(this.dataset.productId);
+          this.column = this.product?.querySelector('.product__info-wrapper .product__column-sticky');
+          if (!this.column) return;
+          this.events?.abort();
+          this.events = new AbortController();
+          this.lastY = window.scrollY;
+          this.schedule = () => {
+            if (this.pending) return;
+            this.pending = requestAnimationFrame(() => { this.pending = 0; this.update(); });
+          };
+          window.addEventListener('scroll', this.schedule, { passive: true, signal: this.events.signal });
+          window.addEventListener('resize', this.schedule, { signal: this.events.signal });
+          this.observer = new ResizeObserver(this.schedule);
+          this.observer.observe(this.column);
+          this.header = document.querySelector('sticky-header');
+          if (this.header) this.observer.observe(this.header);
+          this.update();
+        });
+      }
+      update() {
+        const delta = window.scrollY - this.lastY;
+        this.lastY = window.scrollY;
+        if (window.innerWidth < 750) {
+          this.column.style.removeProperty('--product-sticky-top');
+          this.offset = undefined;
+          return;
+        }
+        const top = Math.max(0, this.header?.getBoundingClientRect().bottom || 0);
+        const height = this.column.getBoundingClientRect().height;
+        const bottom = Math.min(top, window.innerHeight - height);
+        this.offset = height <= window.innerHeight - top
+          ? top : Math.max(bottom, Math.min(top, (this.offset ?? top) - delta));
+        this.column.style.setProperty('--product-sticky-top', `${this.offset}px`);
+      }
+      disconnectedCallback() {
+        document.removeEventListener('DOMContentLoaded', this.ready);
+        cancelAnimationFrame(this.frame);
+        cancelAnimationFrame(this.pending);
+        this.events?.abort();
+        this.observer?.disconnect();
+        this.column?.style.removeProperty('--product-sticky-top');
+      }
+    });
+  }
+</script>

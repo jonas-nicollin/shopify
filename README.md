@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.2**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.3**.
 
 ## Install into a draft
 
@@ -44,6 +44,10 @@ The components use Dawn's native prices, quick add, facet markup, accessible dra
 ## Optional description disclosure
 
 The optional `description-disclosure` snippet shows an introduction and a Read more / Read less control. Full text remains in the server-rendered HTML and is readable without JavaScript. Installation is opt-in; no existing product data or templates change. See [description disclosure](docs/description-disclosure.md) for an isolated, unassigned draft demo and its publication cleanup.
+
+## Optional product layout
+
+The `product-layout` snippet consolidates main-product styling, supports tall sticky information in both scroll directions and square mobile media with contain sizing. Small Dawn host patches prioritize only the first main-product image. See [product layout and CSS migration](docs/product-layout.md).
 
 ## Optional modules
 
