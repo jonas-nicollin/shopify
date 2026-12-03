@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.4**.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.5**.
 
 ## Install into a draft
 
@@ -14,6 +14,7 @@ Install these files together, preserving existing host customizations:
 - `snippets/collection-context.liquid`
 - `snippets/collection-path.liquid`
 - `snippets/collection-banner.liquid`
+- `snippets/facet-active-values.liquid`
 
 Review the small host patches described in [installation](docs/installation.md) and [the v0.7 migration](docs/migration-v7.md). In particular, the gallery needs its layout asset-registration hook so recommendations loaded after the page receive its CSS and JavaScript. Installing a component does not publish the theme.
 
@@ -27,7 +28,7 @@ Collection banners are optional. Without a banner, the category context and fami
 
 Enable **Product grid > Collection banner**, after Section padding and before Editorial media. The current collection owns the image, H1 and description; presentation follows Editorial push (height/ratios, position, alignment, heading size, light/dark text and protection overlay). The banner spans the available layout width and becomes a text introduction when no image is available. Drawer and horizontal layouts span the browser width; vertical desktop facets keep the banner beside the sidebar. The optional standalone section shares the renderer; enable only one banner/H1 owner. See [the v0.13 migration](docs/migration-v13.md).
 
-Full-width products have no lateral gutter. Navigation, filter controls and product count retain the central site gutter: 4.266vw below 750px and 3.333vw above. Drawer sorting appears inside the Filter panel.
+Full-width products have no lateral gutter. Navigation, filter controls and product count retain the central site gutter: 4.266vw below 750px and 3.333vw above. Drawer sorting appears inside the Filter panel. Active filter values also stay inside that panel, with a selected-count indicator beside Filter. Per-value result counts can be disabled independently of the overall product count. Install the [v0.14.5 facets patch](docs/migration-v14-5.md) with the grid.
 
 Editorial positions follow the result order and Shopify pagination offset. The interval accepts every integer from 4 to 32; it counts products independently of the number of columns. Configure **Product media field** with `namespace.key` for a direct image/video file, or `namespace.key.field` for a media field in a metaobject. Empty or unsupported values fall back to the product's second image, then its featured image. Hosted Shopify videos are supported; external-video URLs and list references are not.
 

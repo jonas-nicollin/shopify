@@ -1,0 +1,147 @@
+--- a/snippets/facets.liquid
++++ b/snippets/facets.liquid
+@@ -7,6 +7,8 @@
+   - enable_sorting: {Boolean} Show sorting when true
+   - filter_type: {String} Type of filter
+   - paginate: {Object}
++  - compact_drawer: {Boolean} Put active values inside the drawer, with an active-count indicator
++  - show_filter_value_counts: {Boolean} Show per-value result counts; defaults to true
+ 
+   Usage:
+   {% render 'facets', results: collection, enable_filtering: true, enable_sorting: true, filter_type: 'vertical', paginate: paginate %}
+@@ -19,6 +21,15 @@
+ {%- liquid
+   assign sort_by = results.sort_by | default: results.default_sort_by
+   assign total_active_values = 0
++  assign drawer_active_count = 0
++  for filter in results.filters
++    assign drawer_active_count = drawer_active_count | plus: filter.active_values.size
++    if filter.type == 'price_range'
++      if filter.min_value.value != nil or filter.max_value.value != nil
++        assign drawer_active_count = drawer_active_count | plus: 1
++      endif
++    endif
++  endfor
+   assign default_presentation = 'text'
+   if results.url
+     assign results_url = results.url
+@@ -77,7 +88,7 @@
+                     <facet-remove>
+                       <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+                         <span class="active-facets__button-inner button button--tertiary">
+-                          {{ filter.label | escape }}: {{ value.label | escape }}
++                          {% unless compact_drawer %}{{ filter.label | escape }}: {% endunless %}{{ value.label | escape }}
+                           <span class="svg-wrapper">
+                             {{- 'icon-close-small.svg' | inline_asset_content -}}
+                           </span>
+@@ -206,16 +217,16 @@
+ 
+                             {%- capture text_value -%}
+                               <span class="facet-checkbox__text" aria-hidden="true">
+-                                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
++                                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span>{% unless show_filter_value_counts == false %} ({{- value.count -}}){% endunless %}
+                               </span>
+                               <span class="visually-hidden">
+-                                {{- value.label | escape }} (
++                                {{- value.label | escape }}{% unless show_filter_value_counts == false %} (
+                                 {%- if value.count == 1 -%}
+                                   {{- 'products.facets.product_count_simple.one' | t: count: value.count -}}
+                                 {%- else -%}
+                                   {{- 'products.facets.product_count_simple.other' | t: count: value.count -}}
+                                 {%- endif -%}
+-                                )
++                                ){% endunless %}
+                               </span>
+                             {%- endcapture -%}
+ 
+@@ -343,7 +354,7 @@
+                   <facet-remove>
+                     <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+                       <span class="active-facets__button-inner button button--tertiary">
+-                        {{ filter.label | escape }}: {{ value.label | escape }}
++                        {% unless compact_drawer %}{{ filter.label | escape }}: {% endunless %}{{ value.label | escape }}
+                         <span class="svg-wrapper">
+                           {{- 'icon-close-small.svg' | inline_asset_content -}}
+                         </span>
+@@ -467,6 +478,9 @@
+               {{ 'products.facets.filter_button' | t }}
+             {%- endif -%}
+           </span>
++          {% if compact_drawer and drawer_active_count > 0 %}
++            <span class="catalog-grid__filter-indicator" aria-label="{{ 'products.facets.filters_selected' | t: count: drawer_active_count | escape }}">{{ drawer_active_count }}</span>
++          {% endif %}
+         </span>
+         <span tabindex="0" class="mobile-facets__close">
+           <span class="svg-wrapper">
+@@ -515,6 +529,9 @@
+               id="FacetsWrapperMobile"
+               class="mobile-facets__main has-submenu gradient"
+             >
++              {% if compact_drawer and enable_filtering and drawer_active_count > 0 %}
++                {% render 'facet-active-values', filters: results.filters %}
++              {% endif %}
+               {%- if enable_filtering -%}
+                 {%- for filter in results.filters -%}
+                   {% liquid
+@@ -583,16 +600,16 @@
+ 
+                               {%- capture text_value -%}
+                                 <span class="facet-checkbox__text" aria-hidden="true">
+-                                  <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
++                                  <span class="facet-checkbox__text-label">{{- value.label | escape }}</span>{% unless show_filter_value_counts == false %} ({{- value.count -}}){% endunless %}
+                                 </span>
+                                 <span class="visually-hidden">
+-                                  {{- value.label | escape }} (
++                                  {{- value.label | escape }}{% unless show_filter_value_counts == false %} (
+                                   {%- if value.count == '1' -%}
+                                     {{- 'products.facets.product_count_simple.one' | t: count: value.count -}}
+                                   {%- else -%}
+                                     {{- 'products.facets.product_count_simple.other' | t: count: value.count -}}
+                                   {%- endif -%}
+-                                  )
++                                  ){% endunless %}
+                                 </span>
+                               {%- endcapture -%}
+ 
+@@ -790,13 +807,14 @@
+     </details>
+   </menu-drawer>
+ 
++  {% unless compact_drawer %}
+   <div class="active-facets active-facets-mobile medium-hide large-up-hide">
+     {%- for filter in results.filters -%}
+       {%- for value in filter.active_values -%}
+         <facet-remove>
+           <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+             <span class="active-facets__button-inner button button--tertiary">
+-              {{ filter.label | escape }}: {{ value.label | escape }}
++              {% unless compact_drawer %}{{ filter.label | escape }}: {% endunless %}{{ value.label | escape }}
+               <span class="svg-wrapper">
+                 {{- 'icon-close-small.svg' | inline_asset_content -}}
+               </span>
+@@ -830,6 +848,7 @@
+       </a>
+     </facet-remove>
+   </div>
++  {% endunless %}
+   {% comment %} Sort, product count and filter pills at the end when filter is type of Drawer for the correct tabbing order {% endcomment %}
+   {%- if enable_sorting and filter_type == 'drawer' and group_drawer_sort != true -%}
+     <facet-filters-form class="facets small-hide">
+@@ -896,7 +915,7 @@
+     </h2>
+     {%- render 'loading-spinner' -%}
+   </div>
+-  {%- if filter_type == 'drawer' -%}
++  {%- if filter_type == 'drawer' and compact_drawer != true -%}
+     <facet-filters-form class="facets facets-pill small-hide">
+       <form id="FacetFiltersPillsForm" class="facets__form">
+         <div class="active-facets active-facets-desktop">
+@@ -905,7 +924,7 @@
+               <facet-remove>
+                 <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+                   <span class="active-facets__button-inner button button--tertiary">
+-                    {{ filter.label | escape }}: {{ value.label | escape }}
++                    {% unless compact_drawer %}{{ filter.label | escape }}: {% endunless %}{{ value.label | escape }}
+                     <span class="svg-wrapper">
+                       {{- 'icon-close-small.svg' | inline_asset_content -}}
+                     </span>

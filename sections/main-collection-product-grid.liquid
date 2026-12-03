@@ -59,7 +59,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
         <aside class="facets-wrapper{% unless section.settings.filter_type == 'vertical' %} page-width{% endunless %}" id="main-collection-filters" data-id="{{ section.id }}" aria-label="{{ 'products.facets.filter_button' | t | escape }}">
           {% capture filters_markup %}
-            {% render 'facets', results: collection, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_type, paginate: paginate, group_drawer_sort: true %}
+            {% render 'facets', results: collection, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_type, paginate: paginate, group_drawer_sort: true, compact_drawer: true, show_filter_value_counts: section.settings.show_filter_value_counts %}
           {% endcapture %}
           {{ filters_markup | replace: 'facet-filters-form', 'catalog-filters-form' | replace: 'facet-remove', 'catalog-filter-remove' | replace: '<price-range', '<catalog-price-range' | replace: '</price-range', '</catalog-price-range' | replace: 'scroll-trigger animate--fade-in', '' }}
           {% if section.settings.filter_type == 'vertical' and section.settings.enable_sorting %}
@@ -184,6 +184,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .catalog-grid .facets-wrapper:has(.mobile-facets__disclosure[open]) {overflow:visible}
 }
 .catalog-grid .facets-wrapper:has(.mobile-facets__disclosure[open]) {z-index:4;overflow:visible}
+.catalog-grid .facets-container-drawer {align-items:center;column-gap:1.6rem;row-gap:0;padding-block:1rem}
+.catalog-grid .facets-container-drawer > .mobile-facets__wrapper {margin:0}
+.catalog-grid .facets-container-drawer > .product-count {margin:0;padding:0}
+.catalog-grid .mobile-facets__open {padding-block:.4rem;min-height:4.4rem}
+.catalog-grid .catalog-grid__filter-indicator {display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;margin-inline-start:.8rem;padding-inline:.4rem;border-radius:50%;background:rgba(var(--color-foreground),.08);font-size:1.2rem;line-height:1}
+.catalog-grid .catalog-grid__active-values {display:flex;flex-wrap:wrap;gap:.8rem;padding:0 2.5rem 1.6rem;margin:0}
+.catalog-grid .catalog-grid__active-values catalog-filter-remove {display:block}
+.catalog-grid .catalog-grid__active-values .active-facets__button {margin:0;padding:0}
+.catalog-grid .catalog-grid__active-values .active-facets__button-inner {padding:.6rem 1rem}
 .catalog-grid catalog-filters-form {display:block}
 .catalog-grid catalog-price-range {display:flex}
 .catalog-grid .facets__header catalog-filter-remove {margin-left:auto}
@@ -592,6 +601,13 @@ if (!customElements.get('product-catalog')) {
       "id": "show_product_count",
       "label": "Enable product count",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filter_value_counts",
+      "label": "Show filter result counts",
+      "default": true,
+      "info": "Show the number of matching products beside each filter option."
     },
     {
       "type": "select",

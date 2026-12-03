@@ -5,7 +5,7 @@ Target: Dawn 15.2.0. This library is not a complete client theme. Install select
 | Module | Files | Host hook |
 | --- | --- | --- |
 | Shared product gallery | `snippets/card-product.liquid`, `product-card-gallery.liquid`, `media-aspect-ratio.liquid`, `product-badge-one-of-a-kind.liquid` | Merge the shared card with any host changes; add global settings below |
-| Product grid with optional editorial media | `sections/main-collection-product-grid.liquid` plus shared card modules | Replace the existing grid; follow the v0.5 template migration |
+| Product grid with optional editorial media | `sections/main-collection-product-grid.liquid` plus shared card modules and `snippets/facet-active-values.liquid` | Replace the existing grid; follow the v0.5 template migration |
 | Contextual collection navigation | `snippets/collection-context.liquid`, `collection-path.liquid` | Select Theme settings > Catalogue navigation; see the v0.13 migration |
 | Collection banner | `snippets/collection-banner.liquid`; optionally `sections/main-collection-banner.liquid` | Enable Product grid > Collection banner for placement after filters, or use the independent section; see the v0.13 migration |
 | Product breadcrumbs | `sections/product-breadcrumbs.liquid` and navigation snippets | First section in the footer group, Breadcrumbs menu; renders only on products |
@@ -74,3 +74,5 @@ A private full-theme Git repository can improve exact diffs and rollback history
 Apply the [v0.14 migration](migration-v14.md) after v0.13 for compact collection headings, simplified controls and the native Featured collection width patch.
 
 Apply [v0.14.1](migration-v14-1.md) after v0.14 to keep the collection introduction exclusively in the optional banner.
+
+Apply [v0.14.5](migration-v14-5.md) for compact drawer filters and optional result counts. Merge its host facets patch and install the active-values snippet with the grid.

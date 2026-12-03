@@ -4,15 +4,8 @@
     {
       "type": "link_list",
       "id": "catalog_navigation_menu",
-      "label": "Shared catalogue menu",
-      "info": "Used by the Header, Product grid and Product breadcrumbs. Leave blank to use each section\u2019s existing menu."
-    },
-    {
-      "type": "text",
-      "id": "catalog_model_path",
-      "label": "Product model metafield",
-      "default": "custom.model",
-      "info": "For stable breadcrumbs. Root category collections must also have a Navigation product type value (custom.navigation_type)."
+      "label": "Breadcrumbs menu",
+      "info": "Defines the canonical collection hierarchy for product breadcrumbs. Product grid can select a separate navigation menu. Independent of the Header main menu."
     }
   ]
 }

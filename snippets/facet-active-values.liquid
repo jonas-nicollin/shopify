@@ -1,0 +1,29 @@
+{% comment %}Active filter values inside Dawn's drawer. The host owns removal and focus handling.{% endcomment %}
+<div class="catalog-grid__active-values">
+  {%- for filter in filters -%}
+    {%- for value in filter.active_values -%}
+      <facet-remove>
+        <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+          <span class="active-facets__button-inner button button--tertiary">
+            {{ value.label | escape }}
+            <span class="svg-wrapper">{{ 'icon-close-small.svg' | inline_asset_content }}</span>
+            <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}: {{ filter.label | escape }}</span>
+          </span>
+        </a>
+      </facet-remove>
+    {%- endfor -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+        <facet-remove>
+          <a href="{{ filter.url_to_remove }}" class="active-facets__button active-facets__button--light">
+            <span class="active-facets__button-inner button button--tertiary">
+              {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }}
+              <span class="svg-wrapper">{{ 'icon-close-small.svg' | inline_asset_content }}</span>
+              <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}: {{ filter.label | escape }}</span>
+            </span>
+          </a>
+        </facet-remove>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+</div>
