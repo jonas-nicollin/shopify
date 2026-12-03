@@ -16,3 +16,4 @@
 - End user-facing delivery responses with remaining tasks in priority order.
 - Use theme color variables or configured color schemes for all new component UI; do not hard-code brand colors.
 - Do not introduce letter spacing unless explicitly requested. Product card information inherits the theme font, uses one text size, and keeps spacing on card__information rather than inner text margins.
+- Keep theme-editor options concise. Avoid help text below settings unless a concrete imperative cannot be addressed by a clear label or grouping. Use headings to distinguish settings groups.

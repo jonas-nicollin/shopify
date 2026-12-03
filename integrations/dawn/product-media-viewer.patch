@@ -1,0 +1,65 @@
+--- a/snippets/product-media-modal.liquid
++++ b/snippets/product-media-modal.liquid
+@@ -9,7 +9,7 @@
+   {% render 'product-media-modal', product: product, variant_images: variant_images %}
+ {%- enddoc -%}
+ 
+-<product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal">
++<product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal product-gallery-modal">
+   <div
+     class="product-media-modal__dialog color-{{ section.settings.color_scheme }} gradient"
+     role="dialog"
+@@ -26,32 +26,6 @@
+       {{ 'icon-close.svg' | inline_asset_content }}
+     </button>
+ 
+-    <div
+-      class="product-media-modal__content color-{{ section.settings.color_scheme }} gradient"
+-      role="document"
+-      aria-label="{{ 'products.modal.label' | t }}"
+-      tabindex="0"
+-    >
+-      {%- liquid
+-        if product.selected_or_first_available_variant.featured_media != null
+-          assign media = product.selected_or_first_available_variant.featured_media
+-          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
+-        endif
+-      -%}
+-
+-      {%- for media in product.media -%}
+-        {%- liquid
+-          if section.settings.hide_variants and variant_images contains media.src or variant_images contains media.id
+-            assign variant_image = true
+-          else
+-            assign variant_image = false
+-          endif
+-
+-          unless media.id == product.selected_or_first_available_variant.featured_media.id
+-            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
+-          endunless
+-        -%}
+-      {%- endfor -%}
+-    </div>
++    {% render 'product-media-viewer', product: product, section: section, variant_images: variant_images %}
+   </div>
+ </product-modal>
+--- a/assets/product-modal.js
++++ b/assets/product-modal.js
+@@ -7,6 +7,7 @@
+       }
+ 
+       hide() {
++        this.querySelector('product-media-viewer')?.close();
+         super.hide();
+       }
+ 
+@@ -16,6 +17,9 @@
+       }
+ 
+       showActiveMedia() {
++        const viewer=this.querySelector('product-media-viewer');
++        if(viewer){viewer.open(this.openedBy.getAttribute('data-media-id'));return;}
++
+         this.querySelectorAll(
+           `[data-media-id]:not([data-media-id="${this.openedBy.getAttribute('data-media-id')}"])`
+         ).forEach((element) => {

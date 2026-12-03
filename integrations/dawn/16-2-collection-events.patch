@@ -1,0 +1,27 @@
+--- a/sections/main-collection-product-grid.liquid
++++ b/sections/main-collection-product-grid.liquid
+@@ -51,6 +51,7 @@
+     assign context_heading = 'category_label'
+   endif
+ -%}
++<collection-component view-event-payload="{{ collection | standard_event_data: 'view' | escape }}" data-collection-id="{{ collection.id }}">
+ <product-catalog class="catalog-grid{% if section.settings.full_width %} catalog-grid--full-width{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-section="{{ section.id }}" data-sticky="{{ section.settings.sticky_filters }}" data-count="{{ section.settings.show_product_count }}" data-pagination="{{ section.settings.enable_pagination }}" data-autoplay="true" style="--catalog-mobile:{{ section.settings.columns_mobile }};--catalog-desktop:{{ section.settings.columns_desktop }};--catalog-span:{{ section.settings.columns_desktop | at_most: 2 }}">
+   {% render 'collection-context', menu: section.settings.navigation_menu, prefer_menu: section.settings.use_section_navigation, mode: 'navigation', current_collection: collection, heading_mode: context_heading, show_description: section.settings.show_collection_description %}
+   {%- paginate collection.products by section.settings.products_per_page -%}
+@@ -140,7 +141,7 @@
+                   {% endif %}
+                 {% endif %}
+                 <li class="grid__item" data-catalog-item data-product="{{ product.id }}">
+-                  {% render 'card-product', card_product: product, media_aspect_ratio: section.settings.image_ratio, show_secondary_image: secondary_hover, show_vendor: section.settings.show_vendor, lazy_load: lazy_load, skip_styles: skip_card_product_styles, quick_add: section.settings.quick_add, section_id: section.id, desktop_columns: section.settings.columns_desktop, mobile_columns: section.settings.columns_mobile %}
++                  {% render 'card-product', product_view_context: 'collection', card_product: product, media_aspect_ratio: section.settings.image_ratio, show_secondary_image: secondary_hover, show_vendor: section.settings.show_vendor, lazy_load: lazy_load, skip_styles: skip_card_product_styles, quick_add: section.settings.quick_add, section_id: section.id, desktop_columns: section.settings.columns_desktop, mobile_columns: section.settings.columns_mobile %}
+                 </li>
+                 {% assign skip_card_product_styles = true %}
+               {% endfor %}
+@@ -157,6 +158,7 @@
+     <span class="visually-hidden" data-catalog-status role="status" aria-live="polite"></span>
+   {% endpaginate %}
+ </product-catalog>
++</collection-component>
+ 
+ {% stylesheet %}
+ /* Keep the Shopify Forms teaser from covering drawer actions. */

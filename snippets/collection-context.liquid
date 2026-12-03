@@ -144,6 +144,7 @@
 .collection-context.collection-context--heading {padding-block: 2rem 0}
 .collection-context.collection-context--navigation {display: block;position: relative;background: rgb(var(--color-background));padding-block: 0 1rem}
 .catalog-grid[data-sticky-eligible="true"] .collection-context--navigation {position: sticky;top: var(--catalog-top,0px);z-index: 3}
+.catalog-grid[data-navigation-stuck="true"] .collection-context--navigation {padding-block: 1rem 0}
 @media (min-width: 750px) {.collection-context.collection-context--heading {padding-top: 3rem}}
 .collection-context .collection-context__title {margin: 0 0 2.4rem;font-size: calc(var(--font-heading-scale) * 2.8rem);font-weight: inherit;font-style: inherit;letter-spacing: normal}
 @media (min-width: 750px) {.collection-context .collection-context__title {margin-bottom: 3.2rem;font-size: calc(var(--font-heading-scale) * 3.6rem)}}
@@ -158,8 +159,8 @@
 .collection-context__links a:is(:hover,[aria-current="page"]) {color: rgb(var(--color-foreground));border-bottom-color: currentColor}
 .collection-context__arrow {position: absolute;inset-block: 0;display: flex;align-items: center;justify-content: center;width: 44px;padding: 0;border: 0;color: rgb(var(--color-foreground));cursor: pointer}
 .collection-context__arrow[hidden] {display: none}
-.collection-context__arrow--previous {left: 0;background: linear-gradient(to right,rgb(var(--color-background)) 75%,rgba(var(--color-background),0))}
-.collection-context__arrow--next {right: 0;background: linear-gradient(to left,rgb(var(--color-background)) 75%,rgba(var(--color-background),0))}
+.collection-context__arrow--previous {left: 0;justify-content: flex-start;background: linear-gradient(to right,rgb(var(--color-background)) 75%,rgba(var(--color-background),0))}
+.collection-context__arrow--next {right: 0;justify-content: flex-end;background: linear-gradient(to left,rgb(var(--color-background)) 75%,rgba(var(--color-background),0))}
 .collection-context__arrow svg {width: 8px;height: 14px;fill: none;stroke: currentColor;stroke-width: 1.2}
 .collection-context :is(a,button):focus-visible {outline: 2px solid currentColor;outline-offset: -2px}
 .collection-context.collection-context--breadcrumbs {padding-block: 3rem}

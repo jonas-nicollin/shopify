@@ -236,6 +236,6 @@ test('drawer trigger floats only after its toolbar and clears at the grid end or
   toolbarTop=0;w.dispatchEvent(new w.Event('scroll'));await tick();assert.equal(root.dataset.floatingFilter,'true');
   gridBottom=600;w.dispatchEvent(new w.Event('scroll'));await tick();assert.equal(root.dataset.floatingFilter,'false');
   gridBottom=1600;root.dataset.sticky='desktop';w.dispatchEvent(new w.Event('resize'));await tick();assert.equal(root.dataset.floatingFilter,'false');
-  root.dataset.sticky='both';root.querySelector('.collection-context--navigation').remove();w.dispatchEvent(new w.Event('resize'));await tick();assert.equal(root.dataset.floatingFilter,'false');
+  root.dataset.sticky='both';root.querySelector('.collection-context--navigation').remove();toolbarTop=-10;w.dispatchEvent(new w.Event('resize'));await tick();assert.equal(root.dataset.floatingFilter,'true');
   dom.window.close();
 });

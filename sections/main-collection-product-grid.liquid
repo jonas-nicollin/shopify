@@ -159,6 +159,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 </product-catalog>
 
 {% stylesheet %}
+/* Keep the Shopify Forms teaser from covering drawer actions. */
+body:has(product-catalog .mobile-facets__disclosure[open]) shopify-forms-embed { display: none !important; }
 .catalog-grid {display:block;isolation:isolate;position:relative;z-index:0}
 .catalog-grid__layout {position:relative}
 .catalog-grid__layout > .facets-wrapper.page-width {width:100%}
@@ -175,11 +177,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 @media(min-width:750px){.catalog-grid--full-width > .catalog-grid__layout.facets-vertical > .facets-wrapper {padding-inline-start:var(--site-gutter,3.333vw)}}
 .shopify-section:has(.catalog-grid .mobile-facets__disclosure[open]) {position:relative;z-index:100}
 .catalog-grid .facets-wrapper {background:rgb(var(--color-background));align-self:start}
-@media(max-width:749px){
-  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="mobile"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:var(--catalog-top,0px);z-index:2}
-}
 @media(min-width:750px){
-  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:var(--catalog-top,0px);z-index:2}
+  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-wrapper:not(:has(.facets-container-drawer)) {position:sticky;top:var(--catalog-top,0px);z-index:2}
   .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-vertical .facets-wrapper {max-height:calc(100dvh - var(--catalog-top,0px));overflow-y:auto}
   .catalog-grid .facets-wrapper:has(.mobile-facets__disclosure[open]) {overflow:visible}
 }
@@ -291,7 +290,8 @@ if (!customElements.get('product-catalog')) {
           if(['sticky','fixed'].includes(getComputedStyle(el).position)&&rect.top<=top+1&&rect.bottom>top)top=rect.bottom;
         }
         this.style.setProperty('--catalog-top',top+'px');
-        const navigationHeight=this.querySelector('.collection-context--navigation')?.getBoundingClientRect().height||0;
+        const navigation=this.querySelector('.collection-context--navigation');
+        const navigationHeight=navigation?.getBoundingClientRect().height||0;
         const grid=this.querySelector('#product-grid');
         const vertical=matchMedia('(min-width: 750px)').matches&&this.querySelector('.facets-vertical');
         const toolbarHeight=vertical?0:(this.querySelector('.facets-wrapper')?.getBoundingClientRect().height||0);
@@ -299,12 +299,13 @@ if (!customElements.get('product-catalog')) {
         const available=Math.max(0,window.innerHeight-top-navigationHeight-toolbarHeight);
         const eligible=!!grid&&grid.getBoundingClientRect().height>available+1;
         this.dataset.stickyEligible=String(eligible);
+        this.dataset.navigationStuck=String(!!(eligible&&navigation&&navigation.getBoundingClientRect().top<=top+1));
         this.style.setProperty('--catalog-nav-height',(eligible?navigationHeight:0)+'px');
         const toolbar=this.querySelector('.facets-wrapper');
         const summary=this.querySelector('.mobile-facets__disclosure > summary');
         const desktop=matchMedia('(min-width: 750px)').matches;
         const enabled=this.dataset.sticky==='both'||this.dataset.sticky===(desktop?'desktop':'mobile');
-        const floating=!!(enabled&&eligible&&navigationHeight&&toolbar&&summary&&summary.getBoundingClientRect().width
+        const floating=!!(enabled&&eligible&&!vertical&&toolbar&&summary&&summary.getBoundingClientRect().width
           &&toolbar.getBoundingClientRect().top<top+navigationHeight-1
           &&grid.getBoundingClientRect().bottom>window.innerHeight-80);
         this.dataset.floatingFilter=String(floating);
@@ -545,7 +546,6 @@ if (!customElements.get('product-catalog')) {
       "id": "quick_add",
       "default": "none",
       "label": "t:sections.main-collection-product-grid.settings.quick_add.label",
-      "info": "t:sections.main-collection-product-grid.settings.quick_add.info",
       "options": [
         {
           "value": "none",
@@ -602,8 +602,7 @@ if (!customElements.get('product-catalog')) {
         }
       ],
       "default": "horizontal",
-      "label": "t:sections.main-collection-product-grid.settings.filter_type.label",
-      "info": "t:sections.main-collection-product-grid.settings.filter_type.info"
+      "label": "t:sections.main-collection-product-grid.settings.filter_type.label"
     },
     {
       "type": "checkbox",

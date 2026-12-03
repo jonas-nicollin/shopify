@@ -4,10 +4,14 @@
   The host owns content, translations and the unique instance id.
 {% endcomment %}
 <description-disclosure class="description-disclosure" data-lines="{{ preview_lines | default: 3 }}" style="--description-lines:{{ preview_lines | default: 3 }}">
-  <div class="description-disclosure__intro rte" id="{{ id | escape }}-intro">{{ intro }}</div>
+  <div class="description-disclosure__body" id="{{ id | escape }}">
+    <div class="description-disclosure__inner">
+      <div class="description-disclosure__intro rte">{{ intro }}</div>
+      <div class="description-disclosure__content rte">{{ content }}</div>
+    </div>
+  </div>
   {%- if content != blank or intro != blank -%}
-    <div class="description-disclosure__content rte" id="{{ id | escape }}">{{ content }}</div>
-    <button class="description-disclosure__toggle" type="button" aria-controls="{{ id | escape }}-intro {{ id | escape }}" aria-expanded="true" data-more="{{ more_label | default: 'Read more' | escape }}" data-less="{{ less_label | default: 'Read less' | escape }}" hidden>
+    <button class="description-disclosure__toggle" type="button" aria-controls="{{ id | escape }}" aria-expanded="true" data-more="{{ more_label | default: 'Read more' | escape }}" data-less="{{ less_label | default: 'Read less' | escape }}" hidden>
       {{ less_label | default: 'Read less' | escape }}
     </button>
   {%- endif -%}
@@ -15,7 +19,7 @@
 
 <style>
   .description-disclosure { display: block; color: rgb(var(--color-foreground)); }
-  .description-disclosure[data-expanded="false"][data-intro-overflow="true"] .description-disclosure__intro {
+  .description-disclosure[data-expanded="false"][data-overflow="true"] .description-disclosure__body {
     max-height: calc(var(--description-lines,3) * 1lh);
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc((var(--description-lines,3) - 2) * 1lh), transparent calc(var(--description-lines,3) * 1lh));
@@ -27,7 +31,8 @@
   .description-disclosure__content > :last-child { margin-bottom: 0; }
   .description-disclosure__content { margin-top: 1.5rem; }
   .description-disclosure__content:empty { display: none; }
-  .description-disclosure__content[hidden] { display: none; }
+  .description-disclosure__intro:empty { display: none; }
+  .description-disclosure__inner { display: flow-root; }
   .description-disclosure__toggle {
     display: inline-flex;
     align-items: center;
@@ -55,29 +60,44 @@
     customElements.define('description-disclosure', class extends HTMLElement {
       connectedCallback() {
         this.frame = requestAnimationFrame(() => {
-          this.content = this.querySelector('.description-disclosure__content');
-          this.intro = this.querySelector('.description-disclosure__intro');
+          this.body = this.querySelector('.description-disclosure__body');
+          this.inner = this.querySelector('.description-disclosure__inner');
           this.button = this.querySelector('.description-disclosure__toggle');
-          if (!this.content || !this.button) return;
+          if (!this.body || !this.inner || !this.button) return;
           this.events?.abort();
           this.events = new AbortController();
-          this.setExpanded(false);
+          this.tabStops = new Map();
           const measure = () => {
-            const lineHeight = parseFloat(getComputedStyle(this.intro).lineHeight) || parseFloat(getComputedStyle(this.intro).fontSize) * 1.5;
-            const overflow = !this.intro.querySelector('a,button,input,select,textarea,iframe,[tabindex]') && this.intro.scrollHeight > lineHeight * Number(this.dataset.lines) + 1;
-            this.dataset.introOverflow = String(overflow);
-            this.button.hidden = !overflow && !this.content.textContent.trim() && !this.content.querySelector('img,video,iframe');
+            const style = getComputedStyle(this.body);
+            const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5 || 24;
+            const overflow = this.inner.scrollHeight > lineHeight * Number(this.dataset.lines) + 1;
+            this.dataset.overflow = String(overflow);
+            this.button.hidden = !overflow;
+            this.setExpanded(!overflow || this.expandedByUser === true);
           };
           measure();
-          if ('ResizeObserver' in window) { this.resize = new ResizeObserver(measure); this.resize.observe(this.intro); }
+          if ('ResizeObserver' in window) { this.resize = new ResizeObserver(measure); this.resize.observe(this.inner); }
+          this.addEventListener('focusin', event => {
+            if (this.body.contains(event.target)) this.setExpanded(true);
+          }, { signal: this.events.signal });
           this.button.addEventListener('click', () => {
-            this.setExpanded(this.button.getAttribute('aria-expanded') !== 'true');
+            this.expandedByUser = this.button.getAttribute('aria-expanded') !== 'true';
+            this.setExpanded(this.expandedByUser);
           }, { signal: this.events.signal });
         });
       }
       setExpanded(expanded) {
         this.dataset.expanded = String(expanded);
-        this.content.hidden = !expanded;
+        for (const element of this.body.querySelectorAll('a,button,input,select,textarea,[tabindex]')) {
+          if (!expanded) {
+            if (!this.tabStops.has(element)) this.tabStops.set(element, element.getAttribute('tabindex'));
+            element.setAttribute('tabindex', '-1');
+          } else if (this.tabStops.has(element)) {
+            const value = this.tabStops.get(element);
+            value === null ? element.removeAttribute('tabindex') : element.setAttribute('tabindex', value);
+            this.tabStops.delete(element);
+          }
+        }
         this.button.setAttribute('aria-expanded', String(expanded));
         this.button.textContent = expanded ? this.button.dataset.less : this.button.dataset.more;
       }

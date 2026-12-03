@@ -1,0 +1,90 @@
+--- a/sections/main-product.liquid
++++ b/sections/main-product.liquid
+@@ -74,10 +74,10 @@
+ 
+   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
+   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
+-  <div class="page-width">
++  <div class="page-width{% if section.settings.media_full_width %} product__page-width--full{% endif %}">
+     <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+       <div class="grid__item product__media-wrapper">
+-        {% render 'product-media-gallery', variant_images: variant_images, prioritize_media: true %}
++        {% render 'product-media-gallery', variant_images: variant_images, prioritize_media: true, product_layout: true %}
+       </div>
+       <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+         <section
+@@ -2158,6 +2158,12 @@
+       "content": "t:sections.main-product.settings.header.content"
+     },
+     {
++      "type": "checkbox",
++      "id": "media_full_width",
++      "default": true,
++      "label": "Full width"
++    },
++    {
+       "type": "select",
+       "id": "media_size",
+       "options": [
+--- a/snippets/product-media-gallery.liquid
++++ b/snippets/product-media-gallery.liquid
+@@ -7,6 +7,7 @@
+   @param {number} [limit] - The maximum number of media items to render. Defaults to all media.
+   @param {model} [first_3d_model] - The first 3D model, used to render the gallery's Shopify XR button.
+ 
++  @param {boolean} [product_layout] - Use the optional custom main-product layout.
+   @param {boolean} [prioritize_media] - Prioritize the initial product image.
+ 
+   @example
+@@ -37,6 +38,9 @@
+ 
+   if section.settings.media_size == 'large'
+     assign media_width = 0.65
++    if product_layout
++      assign media_width = 0.5
++    endif
+   elsif section.settings.media_size == 'medium'
+     assign media_width = 0.55
+   elsif section.settings.media_size == 'small'
+@@ -84,7 +88,8 @@
+             media_fit: section.settings.media_fit,
+             constrain_to_viewport: section.settings.constrain_to_viewport,
+             lazy_load: false,
+-            prioritize_media: prioritize_media
++            prioritize_media: prioritize_media,
++            product_layout: product_layout
+           %}
+         </li>
+       {%- endif -%}
+@@ -123,7 +128,8 @@
+               media_fit: section.settings.media_fit,
+               constrain_to_viewport: section.settings.constrain_to_viewport,
+               lazy_load: lazy_load,
+-              prioritize_media: prioritize_media
++              prioritize_media: prioritize_media,
++            product_layout: product_layout
+             %}
+           </li>
+         {%- endunless -%}
+--- a/snippets/product-thumbnail.liquid
++++ b/snippets/product-thumbnail.liquid
+@@ -15,6 +15,7 @@
+   @param {boolean} [lazy_load] - Whether to lazy-load the preview image. Defaults to true.
+   @param {object} [section] - The current product section context, supplied implicitly when rendered from that section and used for its image zoom setting.
+ 
++  @param {boolean} [product_layout] - Use the optional custom main-product layout.
+   @param {boolean} [prioritize_media] - Prioritize the initial product image.
+ 
+   @example
+@@ -48,7 +49,11 @@
+ -%}
+ 
+ {%- capture sizes -%}
++  {%- if product_layout and section.settings.media_full_width -%}
++    (min-width: 990px) {{ media_width | times: 100 | divided_by: desktop_columns }}vw, (min-width: 750px) {{ 50.0 | divided_by: desktop_columns }}vw, {{ 100.0 | divided_by: mobile_columns }}vw
++  {%- else -%}
+   (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | times: media_width | divided_by: desktop_columns | round }}px, (min-width: 990px) calc({{ media_width | times: 100 | divided_by: desktop_columns }}vw - 10rem), (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw / {{ mobile_columns }} - 4rem)
++  {%- endif -%}
+ {%- endcapture -%}
+ 
+ <div

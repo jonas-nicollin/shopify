@@ -21,7 +21,7 @@
 {%- if product.description != blank or additional_text != blank -%}
   <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
     {%- if block.settings.collapse_description -%}
-      {% render 'description-disclosure', intro: product.description, content: additional_text, id: description_id, preview_lines: block.settings.preview_lines, more_label: block.settings.more_label, less_label: block.settings.less_label %}
+      {% render 'description-disclosure', intro: product.description, content: additional_text, id: description_id %}
     {%- else -%}
       {{ product.description }}
       {{ additional_text }}
