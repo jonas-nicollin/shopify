@@ -18,7 +18,7 @@ test('full server-rendered copy remains readable without JavaScript; enhanced co
   const doc = dom.window.document, button = doc.querySelector('button');
   assert.equal(doc.querySelector('#Description-1').hidden, true);
   assert.equal(button.textContent, 'Voir plus');
-  assert.equal(button.getAttribute('aria-controls'), 'Description-1');
+  assert.equal(button.getAttribute('aria-controls'), 'Description-1-intro Description-1');
   button.click();
   assert.equal(doc.querySelector('#Description-1').hidden, false);
   assert.equal(button.getAttribute('aria-expanded'), 'true');
@@ -27,4 +27,19 @@ test('full server-rendered copy remains readable without JavaScript; enhanced co
   assert.equal(doc.querySelector('#Description-1').hidden, true);
   assert.equal(doc.querySelector('.description-disclosure__intro').textContent, 'Introduction.');
   dom.window.close();
+});
+
+test('a short standalone description does not show a redundant disclosure control', async () => {
+  const html = await engine.renderFile('description-disclosure', {intro:'<p>Short copy.</p>',id:'Short'});
+  const dom = new JSDOM(html, {runScripts:'dangerously',pretendToBeVisual:true});
+  await new Promise(resolve=>dom.window.requestAnimationFrame(resolve));
+  assert.equal(dom.window.document.querySelector('button').hidden,true);
+  dom.window.close();
+});
+
+test('template additions respect collection scope and never appear on gift cards', async () => {
+  const base={section:{id:'main'},block:{id:'description',settings:{additional_text:'<p>Shared origin.</p>',additional_collections:[{id:1}]}},product:{description:'<p>Product copy.</p>',collections:[{id:1}]}};
+  assert.match(await engine.renderFile('product-description',base),/Shared origin/);
+  assert.doesNotMatch(await engine.renderFile('product-description',{...base,product:{...base.product,collections:[{id:2}]}}),/Shared origin/);
+  assert.doesNotMatch(await engine.renderFile('product-description',{...base,product:{...base.product,'gift_card?':true}}),/Shared origin/);
 });

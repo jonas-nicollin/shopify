@@ -176,11 +176,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 .shopify-section:has(.catalog-grid .mobile-facets__disclosure[open]) {position:relative;z-index:100}
 .catalog-grid .facets-wrapper {background:rgb(var(--color-background));align-self:start}
 @media(max-width:749px){
-  .catalog-grid[data-sticky-eligible="true"]:is([data-sticky="mobile"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:calc(var(--catalog-top,0px) + var(--catalog-nav-height,0px));z-index:2}
+  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="mobile"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:var(--catalog-top,0px);z-index:2}
 }
 @media(min-width:750px){
-  .catalog-grid[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:calc(var(--catalog-top,0px) + var(--catalog-nav-height,0px));z-index:2}
-  .catalog-grid[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-vertical .facets-wrapper {max-height:calc(100dvh - var(--catalog-top,0px) - var(--catalog-nav-height,0px));overflow-y:auto}
+  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-wrapper {position:sticky;top:var(--catalog-top,0px);z-index:2}
+  .catalog-grid:not(:has(.collection-context--navigation))[data-sticky-eligible="true"]:is([data-sticky="desktop"],[data-sticky="both"]) .facets-vertical .facets-wrapper {max-height:calc(100dvh - var(--catalog-top,0px));overflow-y:auto}
   .catalog-grid .facets-wrapper:has(.mobile-facets__disclosure[open]) {overflow:visible}
 }
 .catalog-grid .facets-wrapper:has(.mobile-facets__disclosure[open]) {z-index:4;overflow:visible}
@@ -188,6 +188,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 .catalog-grid .facets-container-drawer > .mobile-facets__wrapper {margin:0}
 .catalog-grid .facets-container-drawer > .product-count {margin:0;padding:0}
 .catalog-grid .mobile-facets__open {padding-block:.4rem;min-height:4.4rem}
+.catalog-grid[data-floating-filter="true"] .mobile-facets__wrapper {min-height:5.2rem}
+.catalog-grid[data-floating-filter="true"] .mobile-facets__disclosure:not([open]) > summary {
+  position:fixed;inset:auto auto max(2.4rem,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:3;
+  width:max-content;max-width:calc(100% - 3.2rem);padding:.4rem 1.6rem;border:1px solid rgba(var(--color-foreground),.2);
+  border-radius:var(--buttons-radius,0);background:rgb(var(--color-background));color:rgb(var(--color-foreground));
+  box-shadow:0 .2rem 1rem rgba(var(--color-foreground),.1);
+}
+.catalog-grid[data-floating-filter="true"] .mobile-facets__disclosure:not([open]) > summary .mobile-facets__open {color:inherit}
 .catalog-grid .catalog-grid__filter-indicator {display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;margin-inline-start:.8rem;padding-inline:.4rem;border-radius:50%;background:rgba(var(--color-foreground),.08);font-size:1.2rem;line-height:1}
 .catalog-grid .catalog-grid__active-values {display:flex;flex-wrap:wrap;gap:.8rem;padding:0 2.5rem 1.6rem;margin:0}
 .catalog-grid .catalog-grid__active-values catalog-filter-remove {display:block}
@@ -292,6 +300,14 @@ if (!customElements.get('product-catalog')) {
         const eligible=!!grid&&grid.getBoundingClientRect().height>available+1;
         this.dataset.stickyEligible=String(eligible);
         this.style.setProperty('--catalog-nav-height',(eligible?navigationHeight:0)+'px');
+        const toolbar=this.querySelector('.facets-wrapper');
+        const summary=this.querySelector('.mobile-facets__disclosure > summary');
+        const desktop=matchMedia('(min-width: 750px)').matches;
+        const enabled=this.dataset.sticky==='both'||this.dataset.sticky===(desktop?'desktop':'mobile');
+        const floating=!!(enabled&&eligible&&navigationHeight&&toolbar&&summary&&summary.getBoundingClientRect().width
+          &&toolbar.getBoundingClientRect().top<top+navigationHeight-1
+          &&grid.getBoundingClientRect().bottom>window.innerHeight-80);
+        this.dataset.floatingFilter=String(floating);
       };
       const queue = () => {if(!this.offsetFrame)this.offsetFrame=requestAnimationFrame(offset);};
       this.updateOffset=queue;
@@ -559,8 +575,7 @@ if (!customElements.get('product-catalog')) {
       "type": "checkbox",
       "id": "use_section_navigation",
       "default": false,
-      "label": "Use this navigation menu",
-      "info": "Use the selected menu for collection links. Product breadcrumbs keep the shared Catalogue navigation menu."
+      "label": "Use this navigation menu"
     },
     {
       "type": "checkbox",

@@ -3,11 +3,11 @@
   All copy is server rendered; without JavaScript the full description is visible.
   The host owns content, translations and the unique instance id.
 {% endcomment %}
-<description-disclosure class="description-disclosure">
-  <div class="description-disclosure__intro rte">{{ intro }}</div>
-  {%- if content != blank -%}
+<description-disclosure class="description-disclosure" data-lines="{{ preview_lines | default: 3 }}" style="--description-lines:{{ preview_lines | default: 3 }}">
+  <div class="description-disclosure__intro rte" id="{{ id | escape }}-intro">{{ intro }}</div>
+  {%- if content != blank or intro != blank -%}
     <div class="description-disclosure__content rte" id="{{ id | escape }}">{{ content }}</div>
-    <button class="description-disclosure__toggle" type="button" aria-controls="{{ id | escape }}" aria-expanded="true" data-more="{{ more_label | default: 'Read more' | escape }}" data-less="{{ less_label | default: 'Read less' | escape }}" hidden>
+    <button class="description-disclosure__toggle" type="button" aria-controls="{{ id | escape }}-intro {{ id | escape }}" aria-expanded="true" data-more="{{ more_label | default: 'Read more' | escape }}" data-less="{{ less_label | default: 'Read less' | escape }}" hidden>
       {{ less_label | default: 'Read less' | escape }}
     </button>
   {%- endif -%}
@@ -15,17 +15,18 @@
 
 <style>
   .description-disclosure { display: block; color: rgb(var(--color-foreground)); }
-  .description-disclosure[data-expanded="false"] .description-disclosure__intro {
-    max-height: 3lh;
+  .description-disclosure[data-expanded="false"][data-intro-overflow="true"] .description-disclosure__intro {
+    max-height: calc(var(--description-lines,3) * 1lh);
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 1lh, transparent 3lh);
-    mask-image: linear-gradient(to bottom, #000 0, #000 1lh, transparent 3lh);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc((var(--description-lines,3) - 2) * 1lh), transparent calc(var(--description-lines,3) * 1lh));
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc((var(--description-lines,3) - 2) * 1lh), transparent calc(var(--description-lines,3) * 1lh));
   }
   .description-disclosure__intro > :first-child,
   .description-disclosure__content > :first-child { margin-top: 0; }
   .description-disclosure__intro > :last-child,
   .description-disclosure__content > :last-child { margin-bottom: 0; }
   .description-disclosure__content { margin-top: 1.5rem; }
+  .description-disclosure__content:empty { display: none; }
   .description-disclosure__content[hidden] { display: none; }
   .description-disclosure__toggle {
     display: inline-flex;
@@ -55,12 +56,20 @@
       connectedCallback() {
         this.frame = requestAnimationFrame(() => {
           this.content = this.querySelector('.description-disclosure__content');
+          this.intro = this.querySelector('.description-disclosure__intro');
           this.button = this.querySelector('.description-disclosure__toggle');
           if (!this.content || !this.button) return;
           this.events?.abort();
           this.events = new AbortController();
           this.setExpanded(false);
-          this.button.hidden = false;
+          const measure = () => {
+            const lineHeight = parseFloat(getComputedStyle(this.intro).lineHeight) || parseFloat(getComputedStyle(this.intro).fontSize) * 1.5;
+            const overflow = !this.intro.querySelector('a,button,input,select,textarea,iframe,[tabindex]') && this.intro.scrollHeight > lineHeight * Number(this.dataset.lines) + 1;
+            this.dataset.introOverflow = String(overflow);
+            this.button.hidden = !overflow && !this.content.textContent.trim() && !this.content.querySelector('img,video,iframe');
+          };
+          measure();
+          if ('ResizeObserver' in window) { this.resize = new ResizeObserver(measure); this.resize.observe(this.intro); }
           this.button.addEventListener('click', () => {
             this.setExpanded(this.button.getAttribute('aria-expanded') !== 'true');
           }, { signal: this.events.signal });
@@ -75,6 +84,7 @@
       disconnectedCallback() {
         cancelAnimationFrame(this.frame);
         this.events?.abort();
+        this.resize?.disconnect();
       }
     });
   }

@@ -1,0 +1,30 @@
+{% comment %}Native Description block adapter. Additional text belongs to the template, never to the product record.{% endcomment %}
+{%- liquid
+  assign additional_text = block.settings.additional_text
+  if product.gift_card?
+    assign additional_text = blank
+  elsif block.settings.additional_collections != blank
+    assign show_additional = false
+    for allowed_collection in block.settings.additional_collections
+      for member in product.collections
+        if member.id == allowed_collection.id
+          assign show_additional = true
+        endif
+      endfor
+    endfor
+    unless show_additional
+      assign additional_text = blank
+    endunless
+  endif
+  assign description_id = 'ProductDescription-' | append: section.id | append: '-' | append: block.id
+-%}
+{%- if product.description != blank or additional_text != blank -%}
+  <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
+    {%- if block.settings.collapse_description -%}
+      {% render 'description-disclosure', intro: product.description, content: additional_text, id: description_id, preview_lines: block.settings.preview_lines, more_label: block.settings.more_label, less_label: block.settings.less_label %}
+    {%- else -%}
+      {{ product.description }}
+      {{ additional_text }}
+    {%- endif -%}
+  </div>
+{%- endif -%}

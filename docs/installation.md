@@ -76,3 +76,5 @@ Apply the [v0.14 migration](migration-v14.md) after v0.13 for compact collection
 Apply [v0.14.1](migration-v14-1.md) after v0.14 to keep the collection introduction exclusively in the optional banner.
 
 Apply [v0.14.5](migration-v14-5.md) for compact drawer filters and optional result counts. Merge its host facets patch and install the active-values snippet with the grid.
+
+Apply [v0.14.6](migration-v14-6.md) for floating drawer controls and optional native Description-block settings.

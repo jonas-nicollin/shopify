@@ -223,3 +223,19 @@ test('navigation arrows follow overflow and scroll by a useful distance',async()
   assert.equal(buttons[0].hidden,false);assert.equal(buttons[1].hidden,true);
   dom.window.close();
 });
+
+test('drawer trigger floats only after its toolbar and clears at the grid end or disabled breakpoint',async()=>{
+  const dom=environment(),w=dom.window;w.innerHeight=800;
+  w.document.body.innerHTML='<product-catalog data-sticky="both"><div class="collection-context--navigation"></div><aside class="facets-wrapper"><menu-drawer><details class="mobile-facets__disclosure"><summary>Filter</summary></details></menu-drawer></aside><ul id="product-grid"></ul></product-catalog>';
+  const root=w.document.querySelector('product-catalog');let toolbarTop=150,gridBottom=1600;
+  root.querySelector('#product-grid').getBoundingClientRect=()=>({height:1600,bottom:gridBottom});
+  root.querySelector('.collection-context--navigation').getBoundingClientRect=()=>({height:50});
+  root.querySelector('.facets-wrapper').getBoundingClientRect=()=>({height:60,top:toolbarTop});
+  root.querySelector('summary').getBoundingClientRect=()=>({width:120});
+  await tick();assert.equal(root.dataset.floatingFilter,'false');
+  toolbarTop=0;w.dispatchEvent(new w.Event('scroll'));await tick();assert.equal(root.dataset.floatingFilter,'true');
+  gridBottom=600;w.dispatchEvent(new w.Event('scroll'));await tick();assert.equal(root.dataset.floatingFilter,'false');
+  gridBottom=1600;root.dataset.sticky='desktop';w.dispatchEvent(new w.Event('resize'));await tick();assert.equal(root.dataset.floatingFilter,'false');
+  root.dataset.sticky='both';root.querySelector('.collection-context--navigation').remove();w.dispatchEvent(new w.Event('resize'));await tick();assert.equal(root.dataset.floatingFilter,'false');
+  dom.window.close();
+});

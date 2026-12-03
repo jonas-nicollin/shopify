@@ -1,0 +1,65 @@
+--- a/sections/main-product.liquid
++++ b/sections/main-product.liquid
+@@ -197,11 +197,7 @@
+                   {%- endif -%}
+                 </p>
+               {%- when 'description' -%}
+-                {%- if product.description != blank -%}
+-                  <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
+-                    {{ product.description }}
+-                  </div>
+-                {%- endif -%}
++                {% render 'product-description', product: product, section: section, block: block %}
+               {%- when 'sku' -%}
+                 <p
+                   class="product__sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
+@@ -897,7 +893,48 @@
+     {
+       "type": "description",
+       "name": "t:sections.main-product.blocks.description.name",
+-      "limit": 1
++      "limit": 1,
++      "settings": [
++        {
++          "type": "checkbox",
++          "id": "collapse_description",
++          "label": "Enable read more",
++          "default": false
++        },
++        {
++          "type": "range",
++          "id": "preview_lines",
++          "label": "Preview lines",
++          "min": 2,
++          "max": 8,
++          "step": 1,
++          "default": 3
++        },
++        {
++          "type": "text",
++          "id": "more_label",
++          "label": "Read more label",
++          "default": "Read more"
++        },
++        {
++          "type": "text",
++          "id": "less_label",
++          "label": "Read less label",
++          "default": "Read less"
++        },
++        {
++          "type": "richtext",
++          "id": "additional_text",
++          "label": "Additional text",
++          "info": "Shared by products using this template. Appears after the product description; included in Read more when enabled. Hidden for gift cards."
++        },
++        {
++          "type": "collection_list",
++          "id": "additional_collections",
++          "label": "Limit additional text to collections",
++          "info": "Optional. Leave empty to show it for all products using this template."
++        }
++      ]
+     },
+     {
+       "type": "share",

@@ -1,6 +1,6 @@
 # When to upgrade Dawn
 
-Reviewed 20 November 2026. Current integration target remains Dawn 15.2.0; no upgrade was performed.
+Reviewed 3 December 2026. Current validated integration target remains Dawn 15.2.0. An updated-copy draft is preparation only, not proof of compatible custom code.
 
 Latest official release checked: [Dawn 16.2.0](https://github.com/Shopify/dawn/releases/tag/v16.2.0), 16 November 2026. It adds retail stock visibility in the pickup availability drawer, including stores without pickup. This matters when physical stock visibility is part of the shop experience.
 
@@ -13,5 +13,7 @@ Recommended timing: stabilize the current component migration first; then prepar
 3. Compare the module manifest, host hooks, settings schemas, template types, collection/product metafield contracts, app integrations and customer-account behavior.
 4. Reapply missing integrations, then test product variants, cart and discounts, accounts, filters, numbered/automatic pagination, image/video galleries, desktop and mobile.
 5. Publish only after explicit approval; retain the previous theme for rollback.
+
+If Shopify reports rebase conflicts, retain that report with the private backup. Compare each conflicting file across pristine upstream 15.2.0, the exact customized draft and upstream 16.2.0. Do not overwrite the new host files with the old host files or assume that incrementing theme metadata performs a migration. Preserve merchant configuration separately from schema changes. Include changes made to the working draft after the backup in the migration ledger. The native Description-block patch and the v0.14.5 facets patch must be reviewed against the new host, alongside the shared card and navigation integrations.
 
 Shopify stays the working theme and this public repository stays the reusable component library. Recommend a private full-theme repository when exact cross-file diffs become necessary for repeated upgrades, multiple developers edit concurrently, or the number of client-specific changes makes the manifest/ZIP workflow unreliable. Its introduction is a separate workflow decision, not a prerequisite for every change.
