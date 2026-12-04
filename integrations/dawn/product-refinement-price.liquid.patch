@@ -1,0 +1,11 @@
+--- a/snippets/price.liquid
++++ b/snippets/price.liquid
+@@ -117,7 +117,7 @@
+       </span>
+ 
+       <span class="badge price__badge-sold-out color-{{ settings.sold_out_badge_color_scheme }}">
+-        {{ 'products.product.sold_out' | t }}
++        {% render 'product-sold-out-label', product: product %}
+       </span>
+     {%- endif -%}
+   </div>

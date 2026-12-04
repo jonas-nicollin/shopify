@@ -1,0 +1,7 @@
+{% comment %}Edition label is optional; native translated Sold out remains the fallback.{% endcomment %}
+{%- assign sold_out_label = product.metafields.custom.edition.value.sold_out_label.value | strip -%}
+{%- if sold_out_label != blank -%}
+  {{- sold_out_label | escape -}}
+{%- else -%}
+  {{- 'products.product.sold_out' | t -}}
+{%- endif -%}

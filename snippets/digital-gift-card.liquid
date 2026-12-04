@@ -1,0 +1,49 @@
+{% comment %}Reusable digital gift visual. Optional image is configured in Product information; no product media is changed.{% endcomment %}
+{%- liquid
+  assign gift_media_width = 50
+  if section.settings.media_size == 'small'
+    assign gift_media_width = 33.333
+  elsif section.settings.media_size == 'large'
+    assign gift_media_width = 66.667
+  endif
+  capture gift_sizes
+    echo '(min-width: 990px) '
+    echo gift_media_width
+    echo 'vw, 100vw'
+  endcapture
+-%}
+<div class="digital-gift{% if compact %} digital-gift--compact{% endif %}">
+  {% if image != blank and compact != true %}
+    {{ image | image_url: width: 1800 | image_tag: widths: '360, 540, 720, 960, 1200, 1500, 1800', sizes: gift_sizes, loading: 'eager', class: 'digital-gift__image' }}
+  {% else %}
+    <div class="digital-gift__art" aria-hidden="true">
+      <svg viewBox="0 0 400 400" fill="none">
+        <defs><radialGradient id="GiftBead-{{ section.id }}-{{ product.id }}"><stop stop-color="rgb(var(--color-background))" stop-opacity=".3"/><stop offset=".65" stop-color="rgb(var(--color-foreground))" stop-opacity=".08"/><stop offset="1" stop-color="rgb(var(--color-foreground))" stop-opacity=".36"/></radialGradient></defs>
+        {% for bead in (1..24) %}
+          <ellipse cx="200" cy="48" rx="13" ry="18" transform="rotate({{ bead | times: 15 }} 200 200)" fill="url(#GiftBead-{{ section.id }}-{{ product.id }})" stroke="currentColor" stroke-opacity=".12"/>
+        {% endfor %}
+      </svg>
+      <div class="digital-gift__identity">
+        {% if settings.logo != blank %}
+          {{ settings.logo | image_url: width: 400 | image_tag: widths: '160, 240, 320, 400', sizes: '160px', loading: 'eager', alt: shop.name }}
+        {% else %}<span>{{ shop.name | escape }}</span>{% endif %}
+        <span>Digital gift card</span>
+      </div>
+    </div>
+    {% unless compact %}<p class="digital-gift__message">{{ section.settings.gift_visual_message | default: 'A little colour. Their choice.' | escape }}</p>{% endunless %}
+  {% endif %}
+</div>
+<style>
+  .digital-gift { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: min(80svh, 900px); padding: clamp(3rem, 6vw, 10rem); background: rgba(var(--color-foreground), .025); color: rgb(var(--color-foreground)); }
+  @media screen and (max-width: 749px) { .digital-gift { min-height: 0; padding: 3rem; aspect-ratio: 1; } }
+  .digital-gift__art { position: relative; width: min(100%, 46rem); aspect-ratio: 1; }
+  .digital-gift__art svg { display: block; width: 100%; height: 100%; }
+  .digital-gift__identity { position: absolute; inset: 30% 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; text-align: center; }
+  .digital-gift__identity img { width: min(70%, 16rem); height: auto; }
+  .digital-gift__identity span { font-family: var(--font-body-family); font-size: 1.6rem; }
+  .digital-gift__message { margin: 2rem 0 0; font-family: var(--font-heading-family); font-size: clamp(2rem, 2vw, 3rem); text-align: center; }
+  .digital-gift__image { display: block; width: 100%; height: auto; object-fit: contain; }
+  .digital-gift--compact { min-height: 0; height: 100%; padding: 8%; aspect-ratio: auto; }
+  .digital-gift--compact .digital-gift__identity { gap: .6rem; }
+  .digital-gift--compact .digital-gift__identity span { font-size: clamp(1rem, 1.2vw, 1.6rem); }
+</style>

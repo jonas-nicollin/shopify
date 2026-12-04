@@ -1,0 +1,26 @@
+--- a/snippets/product-media-gallery.liquid
++++ b/snippets/product-media-gallery.liquid
+@@ -38,13 +38,20 @@
+ 
+   if section.settings.media_size == 'large'
+     assign media_width = 0.65
+-    if product_layout
+-      assign media_width = 0.5
+-    endif
+   elsif section.settings.media_size == 'medium'
+     assign media_width = 0.55
+   elsif section.settings.media_size == 'small'
+     assign media_width = 0.45
++  endif
++  if product_layout
++    case section.settings.media_size
++      when 'small'
++        assign media_width = 0.333333
++      when 'large'
++        assign media_width = 0.666667
++      else
++        assign media_width = 0.5
++    endcase
+   endif
+ -%}
+ 

@@ -1,0 +1,12 @@
+<div class="gift-description rte" {{ block.shopify_attributes }}>
+  {{ section.settings.gift_description }}
+</div>
+<style>
+  .gift-description p { margin-block: 0 1.2rem; }
+  .gift-description p:last-child { margin-bottom: 0; }
+  product-info[data-digital-gift] .product__info-wrapper { padding-block: 4rem; }
+  product-info[data-digital-gift] .product__info-container { text-align: left; }
+  product-info[data-digital-gift] .product__info-container > * + * { margin-top: 2.4rem; }
+  product-info[data-digital-gift] .recipient-form { margin-bottom: 2.4rem; }
+  product-info[data-digital-gift] .recipient-form > input[type="checkbox"] { accent-color: rgb(var(--color-foreground)); }
+</style>

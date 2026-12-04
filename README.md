@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.9**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.10**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
 
 ## Install into a draft
 
@@ -79,3 +79,5 @@ See [v0.14.1](docs/migration-v14-1.md) for banner-only descriptions and H1 owner
 See [v0.14.8](docs/migration-v14-8.md) for Edition text, common-template migration, main-gallery ratios, the addable Recently viewed section and header spacing.
 
 See [v0.14.9](docs/migration-v14-9.md) for editorial chapters and their navigation, refined mobile header spacing, native recommendation heading settings and balanced product accordions.
+
+See [v0.14.10](docs/migration-v14-10.md) for Edition-based availability labels, controlled app-backed restock alerts, digital gift presentation and native media-width proportions.

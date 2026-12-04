@@ -1,0 +1,143 @@
+--- a/sections/main-product.liquid
++++ b/sections/main-product.liquid
+@@ -4,6 +4,7 @@
+   data-section="{{ section.id }}"
+   data-product-id="{{ product.id }}"
+   data-update-url="true"
++  {% if product.gift_card? %}data-digital-gift{% endif %}
+   data-url="{{ product.url }}"
+   {% if section.settings.image_zoom == 'hover' %}
+     data-zoom-on-hover
+@@ -77,7 +78,11 @@
+   <div class="page-width{% if section.settings.media_full_width %} product__page-width--full{% endif %}">
+     <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+       <div class="grid__item product__media-wrapper">
+-        {% render 'product-media-gallery', variant_images: variant_images, prioritize_media: true, product_layout: true %}
++        {% if product.gift_card? %}
++          {% render 'digital-gift-card', product: product, image: section.settings.gift_image %}
++        {% else %}
++          {% render 'product-media-gallery', variant_images: variant_images, prioritize_media: true, product_layout: true %}
++        {% endif %}
+       </div>
+       <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+         <section
+@@ -115,7 +120,8 @@
+                 </p>
+               {%- when 'title' -%}
+                 <div class="product__title" {{ block.shopify_attributes }}>
+-                  <h1>{{ product.title | escape }}</h1>
++                  {% if product.gift_card? %}<p>{{ section.settings.gift_eyebrow | escape }}</p>{% endif %}
++                  <h1>{% if product.gift_card? %}{{ section.settings.gift_title | default: product.title | escape }}{% else %}{{ product.title | escape }}{% endif %}</h1>
+                   <a href="{{ product.url }}" class="product__title">
+                     <h2 class="h1">
+                       {{ product.title | escape }}
+@@ -214,7 +220,7 @@
+                   {%- endif -%}
+                 </p>
+               {%- when 'description' -%}
+-                {% render 'product-description', product: product, section: section, block: block %}
++                {% if product.gift_card? %}{% render 'digital-gift-description', product: product, block: block %}{% else %}{% render 'product-description', product: product, section: section, block: block %}{% endif %}
+               {%- when 'sku' -%}
+                 <p
+                   class="product__sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
+@@ -511,7 +517,8 @@
+                   product: product,
+                   product_form_id: product_form_id,
+                   section_id: section.id,
+-                  show_pickup_availability: true
++                  show_pickup_availability: true,
++                  restock_alerts: true
+                 -%}
+               {%- when 'complementary' -%}
+                 <product-recommendations
+@@ -674,7 +681,7 @@
+       </div>
+     </div>
+ 
+-    {% render 'product-media-modal', variant_images: variant_images %}
++    {% unless product.gift_card? %}{% render 'product-media-modal', variant_images: variant_images %}{% endunless %}
+ 
+     {% assign popups = section.blocks | where: 'type', 'popup' %}
+     {%- for block in popups -%}
+@@ -944,6 +951,32 @@
+           "default": true,
+           "label": "t:sections.main-product.blocks.buy_buttons.settings.show_physical_stores.label",
+           "info": "t:sections.main-product.blocks.buy_buttons.settings.show_physical_stores.info"
++        },
++        {
++          "type": "header",
++          "content": "Restock alerts"
++        },
++        {
++          "type": "checkbox",
++          "id": "show_restock_alerts",
++          "label": "Enable restock alerts",
++          "default": true
++        },
++        {
++          "type": "text",
++          "id": "restock_label",
++          "label": "Button label",
++          "default": "Notify me when available"
++        },
++        {
++          "type": "collection_list",
++          "id": "restock_collections",
++          "label": "Include collections"
++        },
++        {
++          "type": "collection_list",
++          "id": "restock_excluded_collections",
++          "label": "Exclude collections"
+         }
+       ]
+     },
+@@ -2214,7 +2247,7 @@
+           "label": "t:sections.main-product.settings.media_size.options__3.label"
+         }
+       ],
+-      "default": "large",
++      "default": "medium",
+       "label": "t:sections.main-product.settings.media_size.label"
+     },
+     {
+@@ -2452,6 +2485,39 @@
+       "unit": "px",
+       "label": "t:sections.all.padding.padding_bottom",
+       "default": 36
++    },
++    {
++      "type": "header",
++      "content": "Digital gift cards"
++    },
++    {
++      "type": "image_picker",
++      "id": "gift_image",
++      "label": "Image"
++    },
++    {
++      "type": "text",
++      "id": "gift_eyebrow",
++      "label": "Eyebrow",
++      "default": "The pleasure of choosing"
++    },
++    {
++      "type": "text",
++      "id": "gift_title",
++      "label": "Title",
++      "default": "Digital gift card"
++    },
++    {
++      "type": "text",
++      "id": "gift_visual_message",
++      "label": "Visual message",
++      "default": "A little colour. Their choice."
++    },
++    {
++      "type": "richtext",
++      "id": "gift_description",
++      "label": "Description",
++      "default": "<p>Give them the freedom to choose a piece they love.</p><p>Choose an amount and add a personal message. The digital gift card arrives by email, straight away or on a date of your choice.</p><p>Redeemable online. No physical card is sent.</p>"
+     }
+   ]
+ }

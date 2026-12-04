@@ -1,0 +1,20 @@
+--- a/snippets/buy-buttons.liquid
++++ b/snippets/buy-buttons.liquid
+@@ -6,6 +6,7 @@
+   @param {string} product_form_id - The product form's unique ID.
+   @param {string} section_id - The section ID used to namespace the form and submit button.
+   @param {boolean} [show_pickup_availability] - Whether to render pickup availability. Defaults to `false`.
++  @param {boolean} [restock_alerts] - Opt into the main-product restock-alert integration. Defaults to false.
+   @param {object} [section] - The current section context, supplied implicitly when rendered from a section and used for IDs and pickup-availability colors.
+ 
+   @example
+@@ -102,6 +103,9 @@
+         </div>
+       {%- endform -%}
+     </product-form>
++    {% if restock_alerts %}
++      {% render 'product-restock-alert', product: product, block: block, section: section %}
++    {% endif %}
+   {%- else -%}
+     <div class="product-form">
+       <div class="product-form__buttons form">

@@ -1,6 +1,6 @@
 {% comment %}
   Dawn 15.2 / 16.2 main-product layout. Render once inside MainProduct, after host styles.
-  Preserves the large 50/50 layout; independent image ratios use Shopify image focal points.
+  Uses the native small/medium/large setting with thirds/half/two-thirds; independent image ratios use Shopify image focal points.
   Native sticky boundaries contain the information column inside the product.
 {% endcomment %}
 <product-layout data-product-id="MainProduct-{{ section.id }}" hidden></product-layout>
@@ -40,17 +40,24 @@
   }
   product-info[id^="MainProduct-"] .product { letter-spacing: 0; }
   @media screen and (min-width: 990px) {
-    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__media-wrapper,
-    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__info-wrapper {
-      max-width: 50%;
-      width: calc(50% - var(--grid-desktop-horizontal-spacing) / 2);
+    product-info[id^="MainProduct-"] .product--small { --product-media-width: 33.333333%; }
+    product-info[id^="MainProduct-"] .product--medium { --product-media-width: 50%; }
+    product-info[id^="MainProduct-"] .product--large { --product-media-width: 66.666667%; }
+    product-info[id^="MainProduct-"] .product:not(.product--no-media) > .product__media-wrapper {
+      max-width: var(--product-media-width);
+      width: calc(var(--product-media-width) - var(--grid-desktop-horizontal-spacing) / 2);
     }
-    product-info[id^="MainProduct-"] .product--large:not(.product--no-media) > .product__info-wrapper {
-      padding-inline: 4rem;
+    product-info[id^="MainProduct-"] .product:not(.product--no-media) > .product__info-wrapper {
+      max-width: calc(100% - var(--product-media-width));
+      width: calc(100% - var(--product-media-width) - var(--grid-desktop-horizontal-spacing) / 2);
+      padding-inline: clamp(2rem, 3vw, 4rem);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
+    product-info[id^="MainProduct-"] .product__page-width--full .product { column-gap: 0; }
+    product-info[id^="MainProduct-"] .product__page-width--full .product:not(.product--no-media) > .product__media-wrapper { width: var(--product-media-width); }
+    product-info[id^="MainProduct-"] .product__page-width--full .product:not(.product--no-media) > .product__info-wrapper { width: calc(100% - var(--product-media-width)); }
   }
   @media screen and (min-width: 750px) {
     product-info[id^="MainProduct-"] .product__info-wrapper .product__info-container {
@@ -80,8 +87,9 @@
   product-info[id^="MainProduct-"] .product__info-container .accordion + .accordion { margin-top: 0; }
   product-info[id^="MainProduct-"] .product__accordion summary { align-items: center; padding-block: 1.5rem; }
   product-info[id^="MainProduct-"] .product__accordion .accordion__title { margin: 0; line-height: 1.25; }
-  product-info[id^="MainProduct-"] .product__inventory .svg-wrapper,
-  product-info[id^="MainProduct-"] .product__inventory svg { width: 10px; height: 10px; }
+  product-info[id^="MainProduct-"] .product__inventory .svg-wrapper { width: 10px; height: 10px; overflow: visible; }
+  product-info[id^="MainProduct-"] .product__inventory svg { width: 15px; height: 15px; flex-shrink: 0; transform: scale(.666667); transform-origin: center; }
+  product-info[id^="MainProduct-"] .product__inventory circle { stroke: none; }
   product-info[id^="MainProduct-"] .product__inventory .icon-inventory-status circle:first-of-type { display: none; }
   product-info[id^="MainProduct-"] .product__info-container .product-form__buttons { max-width: 100%; }
   product-info[id^="MainProduct-"] .share-button__button { font-size: 1.2rem; font-family: var(--font-body-family); }
