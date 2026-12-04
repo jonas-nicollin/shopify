@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { Liquid } = require('liquidjs');
 const { JSDOM } = require('jsdom');
 const engine = new Liquid({ root: 'snippets', extname: '.liquid' });
+engine.registerFilter('inline_asset_content', () => '<svg></svg>');
 engine.registerFilter('t', key => key === 'products.product.sold_out' ? 'Sold out' : key);
 const product = (edition = {}, extra = {}) => ({
   metafields: { custom: { edition: { value: edition } } },
@@ -32,7 +33,7 @@ test('unique, disabled, gift and excluded products cannot expose an alert trigge
   ]) {
     const html = await render(p, settings);
     assert.equal(eligible(html), false);
-    assert.doesNotMatch(html, /<button id="BIS_trigger"/);
+    assert.doesNotMatch(html, /<button[^>]*class="restock-alert__trigger/);
   }
   assert.equal(eligible(await render(product(), { restock_collections: [{ id: 2 }] })), true);
   assert.equal(eligible(await render(product({ restock_alerts: { value: true } }))), true);
@@ -57,4 +58,44 @@ test('variant changes update the permitted trigger and unsubscribe on removal', 
   listener({ data: { sectionId: 'main', variant: null } });
   assert.equal(button.hidden, true);
   module.remove(); assert.equal(unsubscribed, true); dom.window.close();
+});
+
+test('owned form submits the selected variant once, without marketing consent', async () => {
+  let resolve, calls = [];
+  const dom = new JSDOM(await render(product({}, { id: 999 })), { runScripts: 'dangerously', beforeParse(w) {
+    w.BIS = { create(...args) { calls.push(args); return { then(fn) { resolve = fn; } }; } };
+  }});
+  const module = dom.window.document.querySelector('product-restock-alert');
+  module.email.value = 'customer@example.com';
+  module.register(); module.register();
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ['customer@example.com', 11, 999, { accepts_marketing: false }]);
+  assert.equal(module.submitButton.disabled, true);
+  resolve({ status: 'OK', message: '<script>not rendered</script>' });
+  assert.equal(module.form.hidden, true);
+  assert.equal(module.status.hidden, false);
+  assert.match(module.status.textContent, /You are on the list/);
+  dom.window.close();
+});
+
+test('owned form handles missing service, rejects and ignores stale variant responses', async () => {
+  let resolve, listener;
+  const dom = new JSDOM(await render(product({}, { id: 999 })), { runScripts: 'dangerously', beforeParse(w) {
+    w.PUB_SUB_EVENTS = { variantChange: 'variant' };
+    w.subscribe = (_, fn) => { listener = fn; return () => {}; };
+  }});
+  const module = dom.window.document.querySelector('product-restock-alert');
+  module.email.value = 'customer@example.com'; module.register();
+  assert.equal(module.submitButton.disabled, false);
+  assert.match(module.status.textContent, /could not register/);
+  dom.window.BIS = { create() { return { then(fn) { resolve = fn; } }; } };
+  module.register(); resolve({ status: 'Error' });
+  assert.equal(module.form.hidden, false);
+  assert.equal(module.submitButton.disabled, false);
+  module.register();
+  listener({ data: { sectionId: 'main', variant: { id: 17, available: false } } });
+  resolve({ status: 'OK' });
+  assert.equal(module.form.hidden, false);
+  assert.equal(module.status.hidden, true);
+  module.remove(); dom.window.close();
 });

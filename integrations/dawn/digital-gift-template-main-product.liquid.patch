@@ -1,0 +1,36 @@
+--- a/sections/main-product.liquid
++++ b/sections/main-product.liquid
+@@ -76,9 +76,9 @@
+   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
+   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
+   <div class="page-width{% if section.settings.media_full_width %} product__page-width--full{% endif %}">
+-    <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
++    <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 or product.gift_card? %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+       <div class="grid__item product__media-wrapper">
+-        {% if product.gift_card? %}
++        {% if product.gift_card? and section.settings.gift_use_product_media != true or product.gift_card? and product.media.size == 0 %}
+           {% render 'digital-gift-card', product: product, image: section.settings.gift_image %}
+         {% else %}
+           {% render 'product-media-gallery', variant_images: variant_images, prioritize_media: true, product_layout: true %}
+@@ -681,7 +681,7 @@
+       </div>
+     </div>
+ 
+-    {% unless product.gift_card? %}{% render 'product-media-modal', variant_images: variant_images %}{% endunless %}
++    {% if product.gift_card? != true or section.settings.gift_use_product_media %}{% render 'product-media-modal', variant_images: variant_images %}{% endif %}
+ 
+     {% assign popups = section.blocks | where: 'type', 'popup' %}
+     {%- for block in popups -%}
+@@ -2491,6 +2491,12 @@
+       "content": "Digital gift cards"
+     },
+     {
++      "type": "checkbox",
++      "id": "gift_use_product_media",
++      "label": "Use product images",
++      "default": false
++    },
++    {
+       "type": "image_picker",
+       "id": "gift_image",
+       "label": "Image"

@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "variants": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button"
+          }
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_gift_card_recipient": true,
+            "show_dynamic_checkout": false
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "description",
+        "variants",
+        "buy"
+      ],
+      "settings": {
+        "media_size": "large",
+        "media_full_width": true,
+        "gift_use_product_media": true,
+        "gallery_layout": "thumbnail_slider",
+        "enable_sticky_info": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

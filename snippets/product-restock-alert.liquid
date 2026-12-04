@@ -1,5 +1,5 @@
 {% comment %}
-  Main-product integration for AMP Back in Stock. The app embed supplies the signup and delivery service.
+  Main-product integration for AMP Back in Stock. The app embed supplies the documented BIS.create API and delivery service; the theme owns the form.
   Edition may disable notifications; unique pieces and gift cards never permit them.
   Collection exclusions take precedence over the optional inclusion list. No shared tags are changed.
 {% endcomment %}
@@ -35,40 +35,117 @@
     endfor
   endfor
 -%}
-<product-restock-alert data-eligible="{{ eligible }}" data-section="{{ section.id }}">
+<product-restock-alert data-eligible="{{ eligible }}" data-section="{{ section.id }}" data-product-id="{{ product.id }}">
   {% if eligible %}
-    <button id="BIS_trigger" type="button" class="button button--secondary button--full-width"
+    {%- assign alert_label = block.settings.restock_label | default: 'Notify me when available' -%}
+    <button type="button" class="restock-alert__trigger button button--secondary button--full-width" disabled
+      aria-haspopup="dialog" aria-controls="RestockDialog-{{ section.id }}"
       data-variant-id="{{ product.selected_or_first_available_variant.id }}"
       {% if product.selected_or_first_available_variant == blank or product.selected_or_first_available_variant.available %}hidden{% endif %}>
-      {{ block.settings.restock_label | default: 'Notify me when available' | escape }}
+      {{ alert_label | escape }}
     </button>
+    <dialog id="RestockDialog-{{ section.id }}" class="restock-alert__dialog color-{{ section.settings.color_scheme }} gradient" aria-labelledby="RestockTitle-{{ section.id }}">
+      <button type="button" class="restock-alert__close" aria-label="{{ 'accessibility.close' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+      <h2 id="RestockTitle-{{ section.id }}" class="h2">{{ alert_label | escape }}</h2>
+      <p class="restock-alert__product">{{ product.title | escape }}</p>
+      <p>{{ block.settings.restock_message | default: 'Leave your email and we will let you know when this piece returns.' | escape }}</p>
+      <form class="restock-alert__form">
+        <div class="field">
+          <input id="RestockEmail-{{ section.id }}" class="field__input" type="email" name="email" autocomplete="email" required placeholder="{{ 'newsletter.label' | t }}">
+          <label for="RestockEmail-{{ section.id }}" class="field__label">{{ 'newsletter.label' | t }}</label>
+        </div>
+        <button type="submit" class="button button--full-width">{{ alert_label | escape }}</button>
+      </form>
+      <p class="restock-alert__status" role="status" aria-live="polite" hidden></p>
+      <span data-success hidden>{{ block.settings.restock_success | default: 'You are on the list. We will email you when this piece is available again.' | escape }}</span>
+      <span data-error hidden>{{ block.settings.restock_error | default: 'We could not register your request. Please try again in a moment.' | escape }}</span>
+    </dialog>
   {% endif %}
 </product-restock-alert>
 <style>
   product-restock-alert { display: block; }
   product-restock-alert:empty { display: none; }
-  product-restock-alert .button { margin: 1.2rem 0 0; }
-  product-restock-alert .button[hidden],
-  body:has(product-restock-alert) #BIS_trigger:not(product-restock-alert #BIS_trigger),
-  body:has(product-restock-alert) .BIS_trigger:not(product-restock-alert .BIS_trigger),
-  body:has(product-restock-alert[data-eligible="false"]) #BIS_trigger,
-  body:has(product-restock-alert[data-eligible="false"]) .BIS_trigger { display: none !important; }
+  product-restock-alert .restock-alert__trigger { margin: 1.2rem 0 0; }
+  product-restock-alert [hidden],
+  body:has(product-restock-alert) #BIS_trigger,
+  body:has(product-restock-alert) .BIS_trigger { display: none !important; }
+  product-restock-alert .restock-alert__dialog { box-sizing: border-box; width: min(52rem, calc(100% - 3rem)); max-height: calc(100svh - 3rem); margin: auto; padding: 4rem; border: 1px solid rgba(var(--color-foreground), .15); color: rgb(var(--color-foreground)); background: rgb(var(--color-background)); font-family: var(--font-body-family); font-size: 1.6rem; line-height: 1.5; overflow: auto; }
+  product-restock-alert .restock-alert__dialog::backdrop { background: rgba(var(--color-foreground), .4); }
+  @media screen and (max-width: 749px) { product-restock-alert .restock-alert__dialog { padding: 3rem 2rem; } }
+  product-restock-alert .restock-alert__close { position: absolute; top: .8rem; right: .8rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 12px; border: 0; color: inherit; background: transparent; cursor: pointer; }
+  product-restock-alert .restock-alert__close svg { width: 20px; height: 20px; }
+  product-restock-alert .restock-alert__dialog h2 { margin: 0 3rem 2rem 0; font-family: var(--font-heading-family); font-weight: var(--font-heading-weight); }
+  product-restock-alert .restock-alert__dialog p { margin: 0 0 2rem; }
+  product-restock-alert .restock-alert__product { color: rgba(var(--color-foreground), .7); }
+  product-restock-alert .restock-alert__form { display: grid; gap: 2rem; }
+  product-restock-alert .restock-alert__form .button { margin: 0; font-family: var(--font-body-family); font-weight: var(--font-body-weight); }
+  product-restock-alert .restock-alert__status:not([hidden]) { margin: 2rem 0 0; }
+  body:has(product-restock-alert dialog[open]) { overflow: hidden; }
 </style>
 <script>
   if (!customElements.get('product-restock-alert')) {
     customElements.define('product-restock-alert', class extends HTMLElement {
       connectedCallback() {
-        this.button = this.querySelector('button');
+        this.button = this.querySelector('.restock-alert__trigger');
         if (!this.button) return;
+        this.events?.abort();
+        this.events = new AbortController();
+        const options = { signal: this.events.signal };
+        this.dialog = this.querySelector('dialog');
+        this.form = this.querySelector('form');
+        this.email = this.form.elements.email;
+        this.submitButton = this.form.querySelector('[type="submit"]');
+        this.status = this.querySelector('[role="status"]');
+        this.button.addEventListener('click', () => { this.dialog.showModal(); this.email.focus(); }, options);
+        this.querySelector('.restock-alert__close').addEventListener('click', () => this.dialog.close(), options);
+        this.dialog.addEventListener('close', () => { if (!this.button.hidden) this.button.focus(); }, options);
+        this.dialog.addEventListener('click', event => {
+          if (event.target !== this.dialog) return;
+          const rect = this.dialog.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) this.dialog.close();
+        }, options);
+        this.form.addEventListener('submit', event => { event.preventDefault(); this.register(); }, options);
+        this.button.disabled = false;
         if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
           this.unsubscribe = subscribe(PUB_SUB_EVENTS.variantChange, ({ data }) => {
             if (String(data.sectionId) !== this.dataset.section) return;
             this.button.hidden = !data.variant || data.variant.available;
             if (data.variant) this.button.dataset.variantId = data.variant.id;
+            this.reset();
+            if (this.dialog.open) this.dialog.close();
           });
         }
       }
-      disconnectedCallback() { this.unsubscribe?.(); }
+      reset() {
+        clearTimeout(this.timeout);
+        this.request = null;
+        this.submitButton.disabled = false;
+        this.form.hidden = false;
+        this.form.removeAttribute('aria-busy');
+        this.status.hidden = true;
+      }
+      register() {
+        if (this.request || !this.form.reportValidity() || this.button.hidden || this.dataset.eligible !== 'true') return;
+        const request = {};
+        this.request = request;
+        this.status.hidden = true;
+        this.submitButton.disabled = true;
+        this.form.setAttribute('aria-busy', 'true');
+        const finish = response => {
+          if (this.request !== request || !this.isConnected) return;
+          this.reset();
+          const success = response?.status === 'OK';
+          this.status.textContent = this.querySelector(success ? '[data-success]' : '[data-error]').textContent;
+          this.status.hidden = false;
+          this.form.hidden = success;
+        };
+        this.timeout = setTimeout(() => finish(null), 20000);
+        try {
+          if (typeof window.BIS?.create !== 'function') { finish(null); return; }
+          window.BIS.create(this.email.value.trim(), Number(this.button.dataset.variantId), Number(this.dataset.productId), { accepts_marketing: false }).then(finish);
+        } catch (error) { finish(null); }
+      }
+      disconnectedCallback() { this.unsubscribe?.(); this.events?.abort(); clearTimeout(this.timeout); this.request = null; }
     });
   }
 </script>
