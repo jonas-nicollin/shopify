@@ -1,9 +1,15 @@
-{% comment %}Native Description block adapter. Additional text belongs to the template, never to the product record.{% endcomment %}
+{% comment %}Native Description block adapter. Optional custom.edition reference supplies shared rich text; template copy remains the fallback.{% endcomment %}
 {%- liquid
   assign additional_text = block.settings.additional_text
+  if product.metafields.custom.edition.value != blank
+    assign edition = product.metafields.custom.edition.value
+    capture additional_text
+      echo edition.additional_text | metafield_tag
+    endcapture
+  endif
   if product.gift_card?
     assign additional_text = blank
-  elsif block.settings.additional_collections != blank
+  elsif edition == blank and block.settings.additional_collections != blank
     assign show_additional = false
     for allowed_collection in block.settings.additional_collections
       for member in product.collections

@@ -1,9 +1,13 @@
 {% comment %}
   Dawn 15.2 / 16.2 main-product layout. Render once inside MainProduct, after host styles.
-  Preserves the large 50/50 layout; mobile media cover a square using the Shopify image focal point.
+  Preserves the large 50/50 layout; independent image ratios use Shopify image focal points.
   Native sticky boundaries contain the information column inside the product.
 {% endcomment %}
 <product-layout data-product-id="MainProduct-{{ section.id }}" hidden></product-layout>
+{%- assign desktop_ratio_setting = section.settings.media_ratio | default: 'adapt' -%}
+{%- assign mobile_ratio_setting = section.settings.mobile_media_ratio | default: '1 / 1' -%}
+{%- capture desktop_ratio -%}{% render 'media-aspect-ratio', ratio: desktop_ratio_setting %}{%- endcapture -%}
+{%- capture mobile_ratio -%}{% render 'media-aspect-ratio', ratio: mobile_ratio_setting %}{%- endcapture -%}
 <style>
   product-info[id^="MainProduct-"] { padding-top: 0 !important; }
   @media screen and (min-width: 750px) {
@@ -80,17 +84,44 @@
     product-info[id^="MainProduct-"] .product-media-container.constrain-height { --viewport-offset: 0px; }
   }
   product-info[id^="MainProduct-"] .product-media-container.constrain-height.media-fit-contain { width: 100%; }
+  {% unless desktop_ratio_setting == 'adapt' %}
+    @media screen and (min-width: 750px) {
+      #MainProduct-{{ section.id }} .product-media-container.media-type-image {
+        --aspect-ratio: {{ desktop_ratio | strip }};
+        width: 100%;
+        height: auto;
+        aspect-ratio: var(--aspect-ratio);
+      }
+      #MainProduct-{{ section.id }} .media-type-image .product__modal-opener { height: auto; }
+      #MainProduct-{{ section.id }} .media-type-image .media {
+        height: 0;
+        padding-top: var(--ratio-percent);
+      }
+      #MainProduct-{{ section.id }} .media-type-image .media > img { object-fit: cover; }
+    }
+  {% endunless %}
   @media screen and (max-width: 749px) {
     product-info[id^="MainProduct-"] .grid--peek.slider .grid__item:first-of-type { margin-left: 0; }
     product-info[id^="MainProduct-"] .slider.slider--mobile .slider__slide { padding-top: 0; }
-    product-info[id^="MainProduct-"] .product-media-container {
-      --aspect-ratio: 1;
-      --ratio-percent: 100%;
+    #MainProduct-{{ section.id }} .product-media-container.media-type-image {
+      {% if mobile_ratio_setting == 'adapt' %}
+        --aspect-ratio: var(--preview-ratio);
+      {% else %}
+        --aspect-ratio: {{ mobile_ratio | strip }};
+      {% endif %}
       width: 100%;
-      aspect-ratio: 1;
+      max-width: 100%;
+      height: auto;
+      align-self: flex-start;
+      aspect-ratio: var(--aspect-ratio);
     }
-    product-info[id^="MainProduct-"] .product-media-container .media { padding-top: 100%; }
-    product-info[id^="MainProduct-"] .product-media-container .media > img { object-fit: cover; }
+    #MainProduct-{{ section.id }} .media-type-image .product__modal-opener { height: auto; }
+    #MainProduct-{{ section.id }} .media-type-image .media {
+      position: relative;
+      height: 0;
+      padding-top: var(--ratio-percent);
+    }
+    #MainProduct-{{ section.id }} .media-type-image .media > img { object-fit: cover; }
   }
 </style>
 <script>

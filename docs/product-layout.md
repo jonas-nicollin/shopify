@@ -4,7 +4,7 @@ Install `snippets/product-layout.liquid` and the three `integrations/dawn/produc
 
 The large desktop layout uses two equal columns. Short information stays vertically centered. Tall information follows page scrolling down and up until its bottom/top reaches the viewport boundary. Native sticky positioning keeps it inside the product section. No nested scroll area is introduced. ResizeObserver handles disclosures, accordions and size changes. Initialization waits for DOMContentLoaded when HTML is still streaming; section-editor insertions initialize directly. Sticky behavior respects Dawn's enable_sticky_info setting.
 
-Mobile images cover a square container, cropped around the Shopify image focal point. The native image_tag output supplies object-position. Existing media navigation, zoom, video/model controls and native responsive image loading remain Dawn's. The main gallery alone opts into prioritizing its first image; other callers and later media retain normal priority/lazy loading.
+Main-gallery images use independent desktop/mobile ratios, cropped around the Shopify image focal point. Square is the new schema default; Adapt to image preserves the original proportions. The native image_tag output supplies object-position. Existing media navigation, zoom, video/model controls and native responsive image loading remain Dawn's. The main gallery alone opts into prioritizing its first image; other callers and later media retain normal priority/lazy loading.
 
 When migrating existing custom CSS, remove the superseded product-only rules from base.css after installing the module. Preserve unrelated typography, policies, banners, app styling and color settings. Merchant-specific base.css diffs and template JSON must stay private. Do not copy an entire client base.css into this library. Review existing media-size/page-width assumptions when adapting to another host.
 
@@ -20,3 +20,5 @@ v0.14.7 adds `media_full_width` under Product information > Media. Its default i
 The main gallery passes `product_layout: true`; other gallery callers preserve native proportions. The custom large main layout declares 50% media width instead of Dawn's native 65%. Full-width image sizes follow the column count and viewport, without a page-width cap. Existing lazy loading, focal points, merchant originals and image URLs remain intact.
 
 Actual separate 16.2 draft checks: at 2048px, full-width container 2048px, media column 1024px, no horizontal overflow. At 390px, media 390px square and information 356.73px with side gutters; four images count as four. Toggling off/on in the editor restored/removed the host gutter. These are browser viewport checks, not a new physical-device sign-off.
+
+In v0.14.8, apply `product-edition-ratios.patch` and see [the migration](migration-v14-8.md) for all ratios, layout scope and native height-constraint precedence. The lightbox keeps its own proportions.

@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.7**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.8**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
 
 ## Install into a draft
 
@@ -44,11 +44,11 @@ The components use Dawn's native prices, quick add, facet markup, accessible dra
 
 ## Optional description disclosure
 
-The optional `description-disclosure` snippet shows an introduction and a Read more / Read less control. Its `product-description` adapter adds native Description-block settings for Read more and template-owned additional text. Full text remains server-rendered and readable without JavaScript. Existing settings and product records are preserved; template-copy migration is explicit. See [description disclosure](docs/description-disclosure.md).
+The optional `description-disclosure` snippet shows an introduction and a Read more / Read less control. Its `product-description` adapter adds native Description-block settings for Read more and template-owned additional text, with automatic Edition metaobject text when a product reference exists. Full text remains server-rendered and readable without JavaScript. Existing settings and product records are preserved; template-copy migration is explicit. See [description disclosure](docs/description-disclosure.md).
 
 ## Optional product layout
 
-The `product-layout` snippet consolidates main-product styling, supports tall sticky information in both scroll directions and square mobile media with cover sizing and Shopify image focal points. Product information > Media includes a Full width toggle. Small Dawn host patches prioritize only the first main-product image and match responsive image sizes to the custom columns. See [product layout and CSS migration](docs/product-layout.md).
+The `product-layout` snippet consolidates main-product styling, supports tall sticky information in both scroll directions and independent desktop/mobile image ratios with cover sizing and Shopify image focal points. Product information > Media includes a Full width toggle. Small Dawn host patches prioritize only the first main-product image and match responsive image sizes to the custom columns. See [product layout and CSS migration](docs/product-layout.md).
 
 ## Optional modules
 
@@ -75,3 +75,5 @@ Follow [the v0.7 acceptance procedure](docs/validation-v7.md) on the actual draf
 Keep merchant settings, theme exports, credentials, screenshots and store-specific validation records outside this public library. Review upgrades in a separate draft; see [Dawn upgrades](docs/dawn-upgrades.md).
 
 See [v0.14.1](docs/migration-v14-1.md) for banner-only descriptions and H1 ownership in the active family navigation.
+
+See [v0.14.8](docs/migration-v14-8.md) for Edition text, common-template migration, main-gallery ratios, the addable Recently viewed section and header spacing.

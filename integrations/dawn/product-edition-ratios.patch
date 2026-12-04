@@ -1,0 +1,176 @@
+--- a/sections/main-product.liquid
++++ b/sections/main-product.liquid
+@@ -87,6 +87,22 @@
+           {%- assign product_form_id = 'product-form-' | append: section.id -%}
+ 
+           {%- for block in section.blocks -%}
++            {%- liquid
++              assign show_block = true
++              if block.settings.show_for_collections != blank
++                assign show_block = false
++                for allowed in block.settings.show_for_collections
++                  for member in product.collections
++                    if member.id == allowed.id
++                      assign show_block = true
++                    endif
++                  endfor
++                endfor
++              endif
++              unless show_block
++                continue
++              endunless
++            -%}
+             {%- case block.type -%}
+               {%- when '@app' -%}
+                 {% render block %}
+@@ -751,6 +767,15 @@
+           ],
+           "default": "body",
+           "label": "t:sections.main-product.blocks.text.settings.text_style.label"
++        },
++        {
++          "type": "header",
++          "content": "Visibility"
++        },
++        {
++          "type": "collection_list",
++          "id": "show_for_collections",
++          "label": "Show for collections"
+         }
+       ]
+     },
+@@ -1224,6 +1249,15 @@
+           "type": "page",
+           "id": "page",
+           "label": "t:sections.main-product.blocks.collapsible_tab.settings.page.label"
++        },
++        {
++          "type": "header",
++          "content": "Visibility"
++        },
++        {
++          "type": "collection_list",
++          "id": "show_for_collections",
++          "label": "Show for collections"
+         }
+       ]
+     },
+@@ -2184,10 +2218,107 @@
+       "label": "t:sections.main-product.settings.media_size.label"
+     },
+     {
++      "type": "select",
++      "id": "media_ratio",
++      "label": "Desktop image ratio",
++      "default": "1 / 1",
++      "options": [
++        {
++          "value": "adapt",
++          "label": "Adapt to image"
++        },
++        {
++          "value": "1 / 1",
++          "label": "1:1"
++        },
++        {
++          "value": "3 / 2",
++          "label": "3:2"
++        },
++        {
++          "value": "2 / 3",
++          "label": "2:3"
++        },
++        {
++          "value": "4 / 3",
++          "label": "4:3"
++        },
++        {
++          "value": "3 / 4",
++          "label": "3:4"
++        },
++        {
++          "value": "5 / 4",
++          "label": "5:4"
++        },
++        {
++          "value": "4 / 5",
++          "label": "4:5"
++        },
++        {
++          "value": "16 / 9",
++          "label": "16:9"
++        },
++        {
++          "value": "9 / 16",
++          "label": "9:16"
++        }
++      ]
++    },
++    {
++      "type": "select",
++      "id": "mobile_media_ratio",
++      "label": "Mobile image ratio",
++      "default": "1 / 1",
++      "options": [
++        {
++          "value": "adapt",
++          "label": "Adapt to image"
++        },
++        {
++          "value": "1 / 1",
++          "label": "1:1"
++        },
++        {
++          "value": "3 / 2",
++          "label": "3:2"
++        },
++        {
++          "value": "2 / 3",
++          "label": "2:3"
++        },
++        {
++          "value": "4 / 3",
++          "label": "4:3"
++        },
++        {
++          "value": "3 / 4",
++          "label": "3:4"
++        },
++        {
++          "value": "5 / 4",
++          "label": "5:4"
++        },
++        {
++          "value": "4 / 5",
++          "label": "4:5"
++        },
++        {
++          "value": "16 / 9",
++          "label": "16:9"
++        },
++        {
++          "value": "9 / 16",
++          "label": "9:16"
++        }
++      ]
++    },
++    {
+       "type": "checkbox",
+       "id": "constrain_to_viewport",
+       "default": true,
+-      "label": "t:sections.main-product.settings.constrain_to_viewport.label"
++      "label": "t:sections.main-product.settings.constrain_to_viewport.label",
++      "visible_if": "{{ section.settings.media_ratio == 'adapt' }}"
+     },
+     {
+       "type": "select",
+@@ -2203,7 +2334,8 @@
+         }
+       ],
+       "default": "contain",
+-      "label": "t:sections.main-product.settings.media_fit.label"
++      "label": "t:sections.main-product.settings.media_fit.label",
++      "visible_if": "{{ section.settings.media_ratio == 'adapt' }}"
+     },
+     {
+       "type": "select",

@@ -1,9 +1,19 @@
 {%- comment -%}
-  Existing badge contract: available products with custom.sub_collection = One of a kind.
+  Edition reference takes precedence over the legacy custom.sub_collection choice.
   Keep the stock/sale badge branches in card-product; this optional badge complements them.
 {%- endcomment -%}
-{%- assign sub_collection = product.metafields.custom.sub_collection.value | strip -%}
-{%- if product.available and sub_collection == 'One of a kind' -%}
+{%- liquid
+  assign edition = product.metafields.custom.edition.value
+  assign unique_edition = false
+  if edition != blank
+    if edition.system.handle == 'one-of-a-kind'
+      assign unique_edition = true
+    endif
+  elsif product.metafields.custom.sub_collection.value == 'One of a kind'
+    assign unique_edition = true
+  endif
+-%}
+{%- if product.available and unique_edition -%}
   <div class="card__badge top left">
     <span class="badge badge--one-of-a-kind color-{{ settings.unique_badge_color_scheme | default: 'scheme-1' }}">One of a kind</span>
   </div>

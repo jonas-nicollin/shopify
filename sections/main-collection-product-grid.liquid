@@ -160,7 +160,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 {% stylesheet %}
 /* Keep the Shopify Forms teaser from covering drawer actions. */
-body:has(product-catalog .mobile-facets__disclosure[open]) shopify-forms-embed { display: none !important; }
+body:has(product-catalog .mobile-facets__disclosure[open]) shopify-forms-embed,
+body:has(product-catalog[data-floating-filter="true"]) shopify-forms-embed { display: none !important; }
 .catalog-grid {display:block;isolation:isolate;position:relative;z-index:0}
 .catalog-grid__layout {position:relative}
 .catalog-grid__layout > .facets-wrapper.page-width {width:100%}
