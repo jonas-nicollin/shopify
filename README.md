@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.8**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.9**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
 
 ## Install into a draft
 
@@ -52,7 +52,7 @@ The `product-layout` snippet consolidates main-product styling, supports tall st
 
 ## Optional modules
 
-The library also includes Product breadcrumbs, Editorial push, Editorial dispatch, Gift options and Product Group Variants. Install only the modules needed by the host. Their configuration and content remain in Shopify; see [installation](docs/installation.md).
+The library also includes Product breadcrumbs, Editorial push, Editorial dispatch, Editorial story, Recently viewed, Gift options and Product Group Variants. Install only the modules needed by the host. Their configuration and content remain in Shopify; see [installation](docs/installation.md).
 
 See [the v0.8 migration](docs/migration-v8.md) for the optional cart packaging preference, currency-label integration and navigation changes.
 
@@ -77,3 +77,5 @@ Keep merchant settings, theme exports, credentials, screenshots and store-specif
 See [v0.14.1](docs/migration-v14-1.md) for banner-only descriptions and H1 ownership in the active family navigation.
 
 See [v0.14.8](docs/migration-v14-8.md) for Edition text, common-template migration, main-gallery ratios, the addable Recently viewed section and header spacing.
+
+See [v0.14.9](docs/migration-v14-9.md) for editorial chapters and their navigation, refined mobile header spacing, native recommendation heading settings and balanced product accordions.
