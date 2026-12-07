@@ -1,0 +1,54 @@
+{% comment %}Configure the image and optional licensed webfont privately before installation. Email clients that ignore webfonts use Georgia. Notifications are store-wide, not draft-theme settings.{% endcomment %}
+{% assign gift_image_url = '' %}
+{% assign gift_font_url = '' %}
+{% assign email_background = '#ffffff' %}
+{% assign email_foreground = '#171717' %}
+{% assign email_rule = '#dedede' %}
+{% assign email_button = shop.email_accent_color | default: email_foreground %}
+{% assign email_button_text = '#ffffff' %}
+{% assign recipient_name = gift_card.recipient.nickname | default: gift_card.recipient.name %}
+{% assign sender_name = gift_card.customer.name | default: shop.name %}
+<!doctype html>
+<html lang="en" dir="{{ locale_direction | default: 'ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A little colour, just for you — {{ shop.name | escape }}</title>
+  <style>
+    {% if gift_font_url != blank %}@font-face { font-family: 'Gift Serif'; src: url('{{ gift_font_url }}') format('woff2'); font-weight: 400; font-style: normal; }{% endif %}
+    @media screen and (max-width: 600px) { .gift-email-content { padding: 28px 24px !important; } .gift-email-title { font-size: 32px !important; } }
+  </style>
+</head>
+<body style="margin:0; padding:0; background:{{ email_background }}; color:{{ email_foreground }};">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">A gift to make your own. Your {{ shop.name | escape }} gift card is waiting.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{{ email_background }};">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; font-family:'Gift Serif', Georgia, 'Times New Roman', serif; color:{{ email_foreground }};">
+        <tr><td align="center" style="padding:32px 24px;">
+          <a href="{{ shop.url }}" style="color:{{ email_foreground }}; text-decoration:none; font-size:28px;">{% if shop.email_logo_url %}<img src="{{ shop.email_logo_url }}" width="180" alt="{{ shop.name | escape }}" style="display:block; width:180px; max-width:100%; height:auto; border:0;">{% else %}{{ shop.name | escape }}{% endif %}</a>
+        </td></tr>
+        {% if gift_image_url != blank %}<tr><td><img src="{{ gift_image_url }}" alt="A gift from {{ shop.name | escape }}" width="600" style="display:block; width:100%; height:auto; border:0;"></td></tr>{% endif %}
+        <tr><td class="gift-email-content" style="padding:40px 40px 32px; font-family:'Gift Serif', Georgia, 'Times New Roman', serif; font-size:18px; line-height:1.5;">
+          <p style="margin:0 0 12px; font-size:15px;">A gift for you</p>
+          <h1 class="gift-email-title" style="margin:0 0 24px; font-family:'Gift Serif', Georgia, 'Times New Roman', serif; font-size:38px; line-height:1.12; font-weight:400;">A little colour,<br>just for you.</h1>
+          {% if recipient_name != blank %}<p style="margin:0 0 16px;">For {{ recipient_name | escape }}</p>{% endif %}
+          <p style="margin:0 0 24px;">{% if gift_card.recipient %}{{ sender_name | escape }} thought of you. {% endif %}Find the piece that feels like you, and make it yours.</p>
+          {% if gift_card.message != blank %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:24px 0; border-top:1px solid {{ email_rule }}; border-bottom:1px solid {{ email_rule }}; font-family:'Gift Serif', Georgia, 'Times New Roman', serif; font-size:24px; line-height:1.4; word-break:break-word;">{{ gift_card.message | escape | newline_to_br }}</td></tr></table>{% endif %}
+          <p style="margin:28px 0 20px; font-size:32px; line-height:1.2;">{{ gift_card.initial_value | money_with_currency }}</p>
+          <p style="margin:0 0 4px; font-size:15px;">Your gift card code</p>
+          <p dir="ltr" style="margin:0 0 12px; font-size:23px;">{{ gift_card.code | format_code | escape }}</p>
+          <p style="margin:0 0 24px; font-size:15px;">Enter this code at checkout. Your gift card page keeps your remaining balance up to date.</p>
+          {% if gift_card.expires_on %}<p style="margin:0 0 24px; font-size:15px;">Valid until {{ gift_card.expires_on | date: '%B %e, %Y' }}.</p>{% endif %}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="{{ email_button }}" style="border-radius:28px; padding:16px 24px;">
+            <a href="{{ gift_card.url }}" style="display:block; color:{{ email_button_text }}; font-family:'Gift Serif', Georgia, 'Times New Roman', serif; font-size:18px; text-decoration:none;">Open your gift card</a>
+          </td></tr></table>
+          <p style="margin:20px 0 28px; text-align:center;"><a href="{{ shop.url }}" style="color:{{ email_foreground }}; text-decoration:underline;">Discover the jewellery</a></p>
+          {% if gift_card.pass_url %}<p style="margin:0 0 24px; text-align:center;"><a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.png' | shopify_asset_url }}" alt="Add to Apple Wallet" width="120" height="40" style="border:0;"></a></p>{% endif %}
+          <p style="margin:0 0 8px; font-size:15px;">A question, or a little help choosing?<br><a href="mailto:{{ shop.email }}" style="color:{{ email_foreground }}; text-decoration:underline;">We’re here for you.</a></p>
+          <p style="margin:0; font-size:15px;">Keep this email: your gift card is just a click away.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.11**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.12**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
 
 ## Install into a draft
 
@@ -83,3 +83,7 @@ See [v0.14.9](docs/migration-v14-9.md) for editorial chapters and their navigati
 See [v0.14.10](docs/migration-v14-10.md) for Edition-based availability labels, controlled app-backed restock alerts, digital gift presentation and native media-width proportions.
 
 See [v0.14.11](docs/migration-v14-11.md) for the theme-owned restock form, separate digital gift template and expanded one-row editorial gallery.
+
+## Modular story and received gift card
+
+Independent editorial introduction, chapter and gallery sections support native section and image-block ordering, with automatic chapter navigation. A configurable received gift-card webpage and optional matching notification use the host typography and native gift-card data. See [the v0.14.12 migration](docs/migration-v14-12.md) for preserving merchant content and keeping store-wide email changes separate from draft work.

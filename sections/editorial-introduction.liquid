@@ -1,0 +1,31 @@
+<div class="editorial-introduction color-{{ section.settings.color_scheme }} gradient" style="--intro-top: {{ section.settings.spacing }}px; --intro-bottom: {{ section.settings.introduction_spacing }}px;">
+  <header class="editorial-introduction__inner page-width">
+    <h1 class="{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h1>
+    {% if section.settings.introduction != blank %}<div class="editorial-introduction__text rte">{{ section.settings.introduction }}</div>{% endif %}
+  </header>
+  {% if section.settings.show_navigation %}{% render 'chapter-navigation', label: section.settings.navigation_label %}{% endif %}
+</div>
+{% stylesheet %}
+  .editorial-introduction { padding-top: var(--intro-top); }
+  .editorial-introduction .editorial-introduction__inner { padding-bottom: var(--intro-bottom); text-align: center; }
+  .editorial-introduction__inner h1 { margin: 0; }
+  .editorial-introduction__text { max-width: 56rem; margin: 2rem auto 0; }
+  .editorial-introduction__text > :last-child { margin-bottom: 0; }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Editorial introduction", "tag": "section", "class": "section",
+  "disabled_on": {"groups": ["header", "footer"]}, "limit": 1,
+  "settings": [
+    {"type":"text","id":"heading","label":"Heading","default":"Our story"},
+    {"type":"select","id":"heading_size","label":"Heading size","default":"h0","options":[{"value":"h1","label":"Small"},{"value":"h0","label":"Medium"},{"value":"hxl","label":"Large"}]},
+    {"type":"richtext","id":"introduction","label":"Introduction"},
+    {"type":"range","id":"spacing","label":"Top spacing","min":24,"max":120,"step":4,"unit":"px","default":80},
+    {"type":"range","id":"introduction_spacing","label":"Space below introduction","min":24,"max":160,"step":4,"unit":"px","default":100},
+    {"type":"checkbox","id":"show_navigation","label":"Show chapter navigation","default":true},
+    {"type":"text","id":"navigation_label","label":"Navigation label","default":"Explore our story"},
+    {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"}
+  ],
+  "presets": [{"name":"Editorial introduction"}]
+}
+{% endschema %}

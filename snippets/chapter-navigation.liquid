@@ -1,0 +1,88 @@
+<chapter-navigation class="chapter-navigation" hidden>
+  <nav aria-label="{{ label | escape }}"><ol class="chapter-navigation__links"></ol></nav>
+</chapter-navigation>
+<style>
+  .chapter-navigation { position: fixed; z-index: 3; top: var(--chapter-nav-top, 8rem); inset-inline: 0; padding: .4rem 2rem; color: rgb(var(--color-foreground)); background: rgb(var(--color-background)); border-bottom: 1px solid rgba(var(--color-foreground), .12); }
+  .chapter-navigation[hidden] { display: none; }
+  @media (min-width: 990px) {
+    .chapter-navigation { inset-inline-start: max(var(--site-gutter, 5rem), calc((100vw - var(--page-width, 160rem)) / 2 + 5rem)); inset-inline-end: auto; width: 6rem; padding: 0; background: transparent; border: 0; }
+  }
+  .chapter-navigation__links { display: flex; overflow: auto; gap: 2rem; list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 990px) { .chapter-navigation__links { display: block; overflow: visible; } }
+  .chapter-navigation__link { position: relative; display: flex; align-items: center; min-height: 44px; color: rgba(var(--color-foreground), .55); text-decoration: none; white-space: nowrap; }
+  .chapter-navigation__link[aria-current], .chapter-navigation__link:hover, .chapter-navigation__link:focus-visible { color: rgb(var(--color-foreground)); }
+  .chapter-navigation__label { padding-block: .5rem; border-bottom: 1px solid transparent; }
+  .chapter-navigation__link[aria-current] .chapter-navigation__label { border-color: currentColor; }
+  @media (min-width: 990px) {
+    .chapter-navigation__link { width: 44px; }
+    .chapter-navigation__link::before { content: ''; width: 12px; height: 1px; background: currentColor; transition: width .2s; }
+    .chapter-navigation__link[aria-current]::before, .chapter-navigation__link:hover::before, .chapter-navigation__link:focus-visible::before { width: 28px; }
+    .chapter-navigation__label { position: absolute; inset-inline-start: 40px; padding: .8rem 1.2rem; background: rgb(var(--color-background)); border: 1px solid rgba(var(--color-foreground), .15); opacity: 0; pointer-events: none; }
+    .chapter-navigation__link:hover .chapter-navigation__label, .chapter-navigation__link:focus-visible .chapter-navigation__label { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chapter-navigation__link::before { transition: none; } }
+</style>
+<script>
+if (!customElements.get('chapter-navigation')) {
+  customElements.define('chapter-navigation', class extends HTMLElement {
+    connectedCallback() {
+      this.events?.abort(); this.events = new AbortController();
+      const signal = this.events.signal;
+      this.main = this.closest('main') || document.querySelector('main');
+      this.list = this.querySelector('ol');
+      this.schedule = () => {
+        if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.update(); });
+      };
+      this.rebuild = () => {
+        this.chapters = [...(this.main?.querySelectorAll('[data-editorial-chapter]') || [])].filter(chapter => chapter.dataset.navigationTitle);
+        this.list.replaceChildren(...this.chapters.map(chapter => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'chapter-navigation__link'; link.href = `#${chapter.id}`;
+          const label = document.createElement('span'); label.className = 'chapter-navigation__label';
+          label.textContent = chapter.dataset.navigationTitle; link.append(label); item.append(link); return item;
+        }));
+        this.links = [...this.list.querySelectorAll('a')];
+        this.main?.classList.toggle('editorial-navigation-enabled', this.chapters.length > 0);
+        this.update();
+      };
+      window.addEventListener('scroll', this.schedule, {passive: true, signal});
+      window.addEventListener('resize', this.schedule, {signal});
+      for (const name of ['shopify:section:load', 'shopify:section:unload', 'shopify:section:reorder']) document.addEventListener(name, this.rebuild, {signal});
+      document.addEventListener('DOMContentLoaded', this.rebuild, {once: true, signal});
+      this.structure?.disconnect();
+      if (this.main) {
+        this.structure = new MutationObserver(this.rebuild);
+        this.structure.observe(this.main, {childList: true});
+      }
+      this.rebuild();
+    }
+    update() {
+      if (!this.chapters?.length) { this.hidden = true; return; }
+      const header = document.querySelector('.section-header')?.getBoundingClientRect();
+      const headerBottom = Math.max(0, header?.bottom || 0);
+      const mobile = window.innerWidth < 990;
+      const top = mobile ? headerBottom : Math.max(headerBottom + 24, window.innerHeight * .4);
+      const first = this.chapters[0].getBoundingClientRect();
+      const last = this.chapters[this.chapters.length - 1].getBoundingClientRect();
+      this.hidden = first.top > window.innerHeight * .75 || last.bottom < headerBottom + 100;
+      this.style.setProperty('--chapter-nav-top', `${top}px`);
+      const offset = headerBottom + (mobile ? 60 : 0) + 24;
+      let current = this.chapters[0];
+      for (const chapter of this.chapters) {
+        chapter.style.scrollMarginTop = `${offset}px`;
+        if (chapter.getBoundingClientRect().top <= offset + 80) current = chapter;
+      }
+      for (const link of this.links) {
+        if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    disconnectedCallback() {
+      this.events?.abort(); cancelAnimationFrame(this.frame); this.frame = 0;
+      this.structure?.disconnect();
+      this.main?.classList.remove('editorial-navigation-enabled');
+    }
+  });
+}
+</script>
