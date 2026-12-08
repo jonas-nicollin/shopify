@@ -12,14 +12,15 @@
   endif
 %}
 <gift-card-received class="gift-received" data-copy-success="{{ 'gift_cards.issued.copy_code_success' | t | escape }}" data-copy-error="{{ section.settings.copy_error | escape }}">
+  <main class="gift-received__layout{% if card_image == blank %} gift-received__layout--text{% endif %}">
+    {% if card_image != blank %}<div class="gift-received__art">{{ card_image | image_url: width: 2880 | image_tag: widths: '540,750,990,1200,1500,1800,2400,2880', sizes: '100vw', loading: 'eager' }}</div>{% endif %}
+    <div class="gift-received__content">
   <header class="gift-received__header">
     <a href="{{ shop.url }}" aria-label="{{ shop.name | escape }}">
       {% if settings.logo != blank %}{{ settings.logo | image_url: width: 400 | image_tag: widths: '160,240,400', sizes: '180px', alt: shop.name }}{% else %}{{ shop.name | escape }}{% endif %}
     </a>
   </header>
-  <main class="gift-received__layout{% if card_image == blank %} gift-received__layout--text{% endif %}">
-    {% if card_image != blank %}<div class="gift-received__art">{{ card_image | image_url: width: 1800 | image_tag: widths: '540,750,990,1200,1500,1800', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'eager' }}</div>{% endif %}
-    <div class="gift-received__content">
+
       <p class="gift-received__eyebrow">{{ section.settings.eyebrow | escape }}</p>
       <h1>{{ section.settings.heading | escape }}</h1>
       {% if recipient_name != blank %}<p class="gift-received__recipient">{{ section.settings.for_label | escape }} {{ recipient_name | escape }}</p>{% endif %}
@@ -33,7 +34,7 @@
         {% elsif gift_card.balance <= 0 %}<p role="status">{{ section.settings.spent_label | escape }}</p>{% endif %}
         {% if gift_card.expires_on %}{% assign expiry_date = gift_card.expires_on | date: format: 'date' %}<p>{{ 'gift_cards.issued.expiration_date' | t: expires_on: expiry_date }}</p>{% endif %}
         <label class="gift-received__code-label" for="GiftCode-{{ section.id }}">{{ section.settings.code_label | escape }}</label>
-        <input id="GiftCode-{{ section.id }}" class="gift-received__code" value="{{ gift_card.code | format_code | escape }}" readonly autocomplete="off" spellcheck="false" aria-describedby="GiftInstructions-{{ section.id }}">
+        <input id="GiftCode-{{ section.id }}" class="gift-received__code" value="{{ gift_card.code | format_code | escape }}" readonly autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="GiftInstructions-{{ section.id }}">
         <p id="GiftInstructions-{{ section.id }}" class="gift-received__instructions">{{ section.settings.instructions | escape }}</p>
       </div>
       <div class="gift-received__actions no-print">
@@ -54,29 +55,28 @@
 </gift-card-received>
 {% stylesheet %}
   .gift-received { display: block; color: rgb(var(--color-foreground)); background: rgb(var(--color-background)); font-family: var(--font-body-family); font-weight: var(--font-body-weight, 400); font-size: 1.8rem; line-height: 1.5; }
-  .gift-received__header { display: flex; justify-content: center; padding: 3rem 2rem; }
+  .gift-received__layout { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100vh; min-height: 100svh; padding: 4rem 2rem; }
+  @media (max-width: 749px) { .gift-received__layout { padding: 2rem 1.6rem; } }
+  .gift-received__art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .gift-received__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gift-received__content { width: 100%; max-width: 44rem; padding: 3.2rem; background: rgb(var(--color-background)); text-align: center; overflow-wrap: anywhere; }
+  @media (max-width: 749px) { .gift-received__content { padding: 2.4rem; } }
+  .gift-received__header { display: flex; justify-content: center; margin-bottom: 2.8rem; }
   .gift-received__header a { color: inherit; text-decoration: none; }
-  .gift-received__header img { display: block; width: 180px; height: auto; }
-  .gift-received__layout { display: grid; max-width: 160rem; margin: 0 auto; }
-  @media (min-width: 990px) { .gift-received__layout { grid-template-columns: 1fr 1fr; align-items: start; } }
-  .gift-received__layout--text { display: block; max-width: 76rem; }
-  .gift-received__art { min-width: 0; }
-  .gift-received__art img { display: block; width: 100%; height: min(78vh, 100rem); object-fit: cover; object-position: center; }
-  @media (max-width: 989px) { .gift-received__art img { height: auto; max-height: 60vh; object-fit: cover; aspect-ratio: 4 / 3; } }
-  .gift-received__content { padding: clamp(3rem, 5vw, 8rem); }
+  .gift-received__header img { display: block; width: 13rem; height: auto; }
   .gift-received__eyebrow { margin: 0 0 1.2rem; font-size: 1.5rem; color: rgba(var(--color-foreground), .65); }
-  .gift-received__content h1 { font-family: var(--font-heading-family); font-weight: var(--font-heading-weight, 400); font-size: clamp(3.2rem, 3.6vw, 5.6rem); line-height: 1.12; margin: 0 0 2.4rem; }
+  .gift-received__content h1 { font-family: var(--font-heading-family); font-weight: var(--font-heading-weight, 400); font-size: clamp(2.8rem, 2.8vw, 3.6rem); line-height: 1.12; margin: 0 0 1.8rem; }
   .gift-received__recipient { margin: 0 0 1.6rem; }
   .gift-received__introduction { max-width: 48rem; }
-  .gift-received__message { border: 0; border-block: 1px solid rgba(var(--color-foreground), .16); padding: 2.4rem 0; margin: 3rem 0; font: inherit; font-size: 2.4rem; overflow-wrap: anywhere; }
-  .gift-received__details { margin-top: 3rem; }
-  .gift-received__amount { font-size: 3.2rem; margin: 0; }
+  .gift-received__message { border: 0; border-block: 1px solid rgba(var(--color-foreground), .16); padding: 1.8rem 0; margin: 2rem 0; font: inherit; font-size: 2rem; overflow-wrap: anywhere; }
+  .gift-received__details { margin-top: 2rem; }
+  .gift-received__amount { font-size: 2.8rem; margin: 0; }
   .gift-received__balance { font-size: 1.5rem; margin: .5rem 0 0; }
   .gift-received__code-label { display: block; margin-top: 2.4rem; font-size: 1.5rem; }
-  .gift-received__code { display: block; width: 100%; padding: .8rem 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: clamp(1.7rem, 2vw, 2.2rem); }
+  .gift-received__code { display: block; width: 100%; padding: .8rem 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: clamp(1.7rem, 2vw, 2rem); text-align: center; }
   .gift-received__instructions { font-size: 1.5rem; margin: .4rem 0 0; color: rgba(var(--color-foreground), .7); }
-  .gift-received__actions { display: grid; gap: 1.2rem; margin-top: 3rem; }
-  .gift-received__button { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 1.2rem 2.4rem; border: 1px solid rgb(var(--color-button)); border-radius: var(--buttons-radius, 0); background: rgb(var(--color-button)); color: rgb(var(--color-button-label)); font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+  .gift-received__actions { display: grid; gap: 1rem; margin-top: 2rem; }
+  .gift-received__button { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: .8rem 1.6rem; border: 1px solid rgb(var(--color-button)); border-radius: var(--buttons-radius, 0); background: rgb(var(--color-button)); color: rgb(var(--color-button-label)); font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
   .gift-received__button--secondary { background: transparent; color: rgb(var(--color-foreground)); border-color: rgba(var(--color-foreground), .6); }
   .gift-received__button:disabled { opacity: .5; cursor: default; }
   .gift-received__feedback { min-height: 1.5em; margin: .8rem 0; font-size: 1.5rem; }
@@ -87,11 +87,11 @@
   .gift-received__wallet { display: block; margin-top: 2rem; }
   .gift-received__qr { margin-top: 2rem; font-size: 1.5rem; }
   .gift-received__qr summary { cursor: pointer; }
-  .gift-received__qr [data-qr] { margin-top: 1.2rem; }
+  .gift-received__qr [data-qr] { width: 96px; margin: 1.2rem auto 0; }
   @media print {
     .gift-received .no-print, .gift-received__art, .gift-received__feedback { display: none; }
-    .gift-received__layout { display: block; }
-    .gift-received__content { padding: 2rem; }
+    .gift-received__layout { display: block; min-height: 0; padding: 0; }
+    .gift-received__content { padding: 2rem; margin-inline: auto; }
     .gift-received__qr > div { display: block !important; }
   }
 {% endstylesheet %}

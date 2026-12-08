@@ -41,3 +41,35 @@ test('gallery exposes overflow controls, advances by one item, and disables its 
   Object.defineProperty(track,'scrollWidth',{value:300}); gallery.update(); assert.equal(gallery.controls.hidden,true);
   gallery.remove(); dom.window.close();
 });
+
+test('navigation ends with the last story content, and automatic link names remain unique', () => {
+  const source=fs.readFileSync('snippets/chapter-navigation.liquid','utf8');
+  const dom=new JSDOM(`<main>${source}<section id="x" data-story-anchor="the-house" data-editorial-chapter data-navigation-title="House"></section><section id="y" data-story-anchor="the-house" data-editorial-chapter data-navigation-title="House"></section><section class="newsletter"></section></main>`,{runScripts:'dangerously',pretendToBeVisual:true});
+  const nav=dom.window.document.querySelector('chapter-navigation');
+  nav.rebuild();
+  const chapters=[...dom.window.document.querySelectorAll('[data-editorial-chapter]')];
+  chapters[0].getBoundingClientRect=()=>({top:-400,bottom:100});
+  let end=800;
+  chapters[1].getBoundingClientRect=()=>({top:100,bottom:end});
+  nav.update(); assert.equal(nav.hidden,false);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a=>a.hash),['#the-house','#the-house-2']);
+  end=360; nav.update(); assert.equal(nav.hidden,true);
+  end=800; nav.update(); assert.equal(nav.hidden,false);
+  dom.window.close();
+});
+
+test('scrolling text can be paused and becomes static when reduced motion is requested', () => {
+  const source=fs.readFileSync('sections/scrolling-text.liquid','utf8');
+  const js=source.match(/{% javascript %}([\s\S]*?){% endjavascript %}/)[1];
+  let motion;
+  const dom=new JSDOM(`<scrolling-text><button data-play-label="Play" data-pause-label="Pause"><span></span></button></scrolling-text><script>${js}</script>`,{runScripts:'dangerously',beforeParse(w){motion=new w.EventTarget();motion.matches=false;w.matchMedia=()=>motion;}});
+  const element=dom.window.document.querySelector('scrolling-text'), button=element.querySelector('button');
+  assert.equal(element.hasAttribute('data-animated'),true);
+  button.click(); assert.equal(element.hasAttribute('data-paused'),true);assert.equal(button.getAttribute('aria-label'),'Play');
+  button.click();assert.equal(element.hasAttribute('data-paused'),false);
+  motion.matches=true;motion.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(element.hasAttribute('data-animated'),false);assert.equal(button.hidden,true);
+  motion.matches=false;motion.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(element.hasAttribute('data-animated'),true);assert.equal(button.hidden,false);
+  dom.window.close();
+});

@@ -2,7 +2,8 @@
   <nav aria-label="{{ label | escape }}"><ol class="chapter-navigation__links"></ol></nav>
 </chapter-navigation>
 <style>
-  .chapter-navigation { position: fixed; z-index: 3; top: var(--chapter-nav-top, 8rem); inset-inline: 0; padding: .4rem 2rem; color: rgb(var(--color-foreground)); background: rgb(var(--color-background)); border-bottom: 1px solid rgba(var(--color-foreground), .12); }
+  .chapter-navigation { position: fixed; z-index: 2; top: var(--chapter-nav-top, 8rem); inset-inline: 0; padding: .4rem 2rem; color: rgb(var(--color-foreground)); background: rgb(var(--color-background)); border-bottom: 1px solid rgba(var(--color-foreground), .12); }
+  body:has(.section-header details[open]) .chapter-navigation, body:has(.section-header .header__icon[aria-expanded="true"]) .chapter-navigation { visibility: hidden; pointer-events: none; }
   .chapter-navigation[hidden] { display: none; }
   @media (min-width: 990px) {
     .chapter-navigation { inset-inline-start: max(var(--site-gutter, 5rem), calc((100vw - var(--page-width, 160rem)) / 2 + 5rem)); inset-inline-end: auto; width: 6rem; padding: 0; background: transparent; border: 0; }
@@ -35,6 +36,17 @@ if (!customElements.get('chapter-navigation')) {
       };
       this.rebuild = () => {
         this.chapters = [...(this.main?.querySelectorAll('[data-editorial-chapter]') || [])].filter(chapter => chapter.dataset.navigationTitle);
+        const used = new Set();
+        for (const chapter of this.chapters) {
+          const base = chapter.dataset.storyAnchor || chapter.id;
+          let id = base, suffix = 2;
+          while (used.has(id)) id = `${base}-${suffix++}`;
+          used.add(id); chapter.id = id;
+          if (chapter.dataset.storyKey && location.hash.startsWith('#Story-') && location.hash.endsWith(`-${chapter.dataset.storyKey}`)) {
+            history.replaceState(null, '', `#${id}`);
+            requestAnimationFrame(() => chapter.scrollIntoView());
+          }
+        }
         this.list.replaceChildren(...this.chapters.map(chapter => {
           const item = document.createElement('li');
           const link = document.createElement('a');
@@ -65,7 +77,9 @@ if (!customElements.get('chapter-navigation')) {
       const top = mobile ? headerBottom : Math.max(headerBottom + 24, window.innerHeight * .4);
       const first = this.chapters[0].getBoundingClientRect();
       const last = this.chapters[this.chapters.length - 1].getBoundingClientRect();
-      this.hidden = first.top > window.innerHeight * .75 || last.bottom < headerBottom + 100;
+      const end = last.bottom - (parseFloat(getComputedStyle(this.chapters[this.chapters.length - 1]).paddingBottom) || 0);
+      const railHeight = this.list.getBoundingClientRect().height || (mobile ? 52 : this.chapters.length * 44);
+      this.hidden = first.top > window.innerHeight * .75 || end <= top + railHeight;
       this.style.setProperty('--chapter-nav-top', `${top}px`);
       const offset = headerBottom + (mobile ? 60 : 0) + 24;
       let current = this.chapters[0];

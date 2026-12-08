@@ -292,7 +292,7 @@
   }
 </style>
 
-<div id="{{ section_id }}">
+<div id="{{ section_id }}"{% if section.settings.constrain_width %} class="page-width"{% endif %}>
   <div class="editorial-push">
     <div class="editorial-push__grid">
       {% for block in section.blocks %}
@@ -456,6 +456,7 @@
       "type": "header",
       "content": "Layout"
     },
+    {"type":"checkbox","id":"constrain_width","label":"Page width","default":false},
     {
       "type": "select",
       "id": "content_position",

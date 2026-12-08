@@ -1,11 +1,14 @@
-{% assign chapter_anchor = section.settings.anchor | default: section.id %}
-<section id="{{ chapter_anchor | escape }}" class="editorial-chapter color-{{ section.settings.color_scheme }} gradient" data-editorial-chapter data-navigation-title="{{ section.settings.navigation_title | default: section.settings.heading | escape }}" aria-labelledby="ChapterTitle-{{ section.id }}" tabindex="-1" style="--chapter-spacing: {{ section.settings.spacing }}px;">
+{% assign chapter_anchor = section.settings.navigation_title | default: section.settings.heading | handleize | default: section.id %}
+<section id="{{ chapter_anchor | escape }}" class="editorial-chapter{% if section.settings.full_width_media %} editorial-chapter--full{% endif %} color-{{ section.settings.color_scheme }} gradient" data-editorial-chapter data-story-anchor="{{ chapter_anchor | escape }}" data-story-key="{{ section.id | split: '__' | last | escape }}" data-navigation-title="{{ section.settings.navigation_title | default: section.settings.heading | escape }}" aria-labelledby="ChapterTitle-{{ section.id }}" tabindex="-1" style="--chapter-spacing: {{ section.settings.spacing }}px;">
   <div class="editorial-chapter__inner page-width{% if section.settings.image_position == 'right' %} editorial-chapter__inner--reverse{% endif %}">
     <div class="editorial-chapter__copy"><h2 id="ChapterTitle-{{ section.id }}" class="h1">{{ section.settings.heading | escape }}</h2><div class="rte">{{ section.settings.text }}</div></div>
+    {% assign media_sizes = '(min-width: 990px) 45vw, 100vw' %}{% if section.settings.full_width_media %}{% assign media_sizes = '100vw' %}{% endif %}
     <figure class="editorial-chapter__figure">
       <div class="editorial-chapter__image">
-        {% if section.settings.image != blank %}
-          {{ section.settings.image | image_url: width: 1800 | image_tag: widths: '360,540,750,990,1200,1500,1800', sizes: '(min-width: 990px) 45vw, 100vw', loading: 'lazy' }}
+        {% if section.settings.video != blank %}
+          {{ section.settings.video | video_tag: controls: true, autoplay: false, preload: 'metadata', image_size: '1800x', playsinline: true }}
+        {% elsif section.settings.image != blank %}
+          {{ section.settings.image | image_url: width: 2400 | image_tag: widths: '360,540,750,990,1200,1500,1800,2400', sizes: media_sizes, loading: 'lazy' }}
         {% else %}<div class="editorial-chapter__placeholder">{{ section.settings.image_placeholder | escape }}</div>{% endif %}
       </div>
       {% if section.settings.caption != blank %}<figcaption>{{ section.settings.caption | escape }}</figcaption>{% endif %}
@@ -19,11 +22,13 @@
     .editorial-chapter__inner { grid-template-columns: 1.15fr 1fr; gap: clamp(4rem, 6vw, 10rem); }
     .editorial-navigation-enabled .editorial-chapter__inner { padding-inline-start: calc(var(--site-gutter, 5rem) + 10rem); }
   }
+  .editorial-chapter--full .editorial-chapter__inner { max-width: none; padding-inline: 0; grid-template-columns: 1fr; }
   .editorial-chapter__copy { max-width: 52rem; }
   @media (min-width: 990px) {
     .editorial-chapter__copy { grid-column: 2; grid-row: 1; }
     .editorial-chapter__inner--reverse .editorial-chapter__copy { grid-column: 1; }
   }
+  .editorial-chapter--full .editorial-chapter__copy { grid-column: 1; grid-row: 1; width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 2rem; text-align: center; }
   .editorial-chapter__copy h2 { margin: 0 0 2rem; }
   .editorial-chapter__copy .rte > :first-child { margin-top: 0; }
   .editorial-chapter__copy .rte > :last-child { margin-bottom: 0; }
@@ -32,25 +37,30 @@
     .editorial-chapter__figure { grid-column: 1; grid-row: 1; }
     .editorial-chapter__inner--reverse .editorial-chapter__figure { grid-column: 2; }
   }
+  .editorial-chapter--full .editorial-chapter__figure { grid-column: 1; grid-row: 2; }
+  .editorial-chapter--full .editorial-chapter__figure figcaption { padding-inline: var(--site-gutter, 2rem); }
   .editorial-chapter__figure figcaption { margin-top: 1.2rem; }
   .editorial-chapter__image { aspect-ratio: 4 / 5; background: rgba(var(--color-foreground), .035); }
-  .editorial-chapter__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .editorial-chapter--full .editorial-chapter__image { aspect-ratio: 16 / 9; }
+  .editorial-chapter__image img, .editorial-chapter__image video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .editorial-chapter__image video { object-fit: contain; }
   .editorial-chapter__placeholder { display: grid; place-content: center; height: 100%; padding: 3rem; text-align: center; color: rgba(var(--color-foreground), .5); }
 {% endstylesheet %}
 {% schema %}
 {
-  "name":"Editorial chapter", "tag":"section", "class":"section", "disabled_on":{"groups":["header","footer"]},
+  "name":"Story chapter", "tag":"section", "class":"section", "disabled_on":{"groups":["header","footer"]},
   "settings":[
     {"type":"text","id":"navigation_title","label":"Navigation title"},
     {"type":"text","id":"heading","label":"Heading","default":"A chapter of our story"},
     {"type":"richtext","id":"text","label":"Text"},
     {"type":"image_picker","id":"image","label":"Image"},
+    {"type":"video","id":"video","label":"Video"},
+    {"type":"checkbox","id":"full_width_media","label":"Full-width media","default":false},
     {"type":"text","id":"image_placeholder","label":"Image placeholder","default":"Add an image"},
     {"type":"text","id":"caption","label":"Caption"},
     {"type":"select","id":"image_position","label":"Desktop image position","default":"left","options":[{"value":"left","label":"Left"},{"value":"right","label":"Right"}]},
     {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"},
-    {"type":"range","id":"spacing","label":"Bottom spacing","min":24,"max":180,"step":4,"unit":"px","default":120},
-    {"type":"text","id":"anchor","label":"Chapter anchor"}
-  ],"presets":[{"name":"Editorial chapter"}]
+    {"type":"range","id":"spacing","label":"Bottom spacing","min":24,"max":180,"step":4,"unit":"px","default":120}
+  ],"presets":[{"name":"Story chapter"}]
 }
 {% endschema %}
