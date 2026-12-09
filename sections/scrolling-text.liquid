@@ -1,16 +1,16 @@
 {% if section.settings.text != blank %}
-<scrolling-text class="scrolling-text color-{{ section.settings.color_scheme }} gradient" style="--scroll-duration: {{ section.settings.duration }}s; --scroll-size: {{ section.settings.text_size }}px; --scroll-spacing: {{ section.settings.padding }}px;">
+<scrolling-text class="scrolling-text{% if section.settings.constrain_width %} scrolling-text--contained{% endif %} color-{{ section.settings.color_scheme }} gradient" style="--scroll-duration: {{ section.settings.duration }}s; --scroll-spacing: {{ section.settings.padding }}px;">
   <div class="scrolling-text__inner{% if section.settings.constrain_width %} page-width{% endif %}">
     {% if section.settings.link != blank %}<a class="scrolling-text__window" href="{{ section.settings.link }}">{% else %}<div class="scrolling-text__window">{% endif %}
       <div class="scrolling-text__track">
         {% for group in (1..2) %}
           <div class="scrolling-text__group"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
-            {% for repeat in (1..3) %}<span class="scrolling-text__message"{% unless forloop.first %} aria-hidden="true"{% endunless %}>{{ section.settings.text | escape }}<span class="scrolling-text__separator" aria-hidden="true">·</span></span>{% endfor %}
+            {% for repeat in (1..3) %}<span class="scrolling-text__message {{ section.settings.heading_size }}"{% unless forloop.first %} aria-hidden="true"{% endunless %}><span class="scrolling-text__text">{{ section.settings.text | escape }}</span>{% if section.settings.separator != blank %}<span class="scrolling-text__separator" aria-hidden="true">{{ section.settings.separator | escape }}</span>{% endif %}</span>{% endfor %}
           </div>
         {% endfor %}
       </div>
     {% if section.settings.link != blank %}</a>{% else %}</div>{% endif %}
-    <button class="scrolling-text__toggle" type="button" aria-label="{{ section.settings.pause_label | escape }}" aria-pressed="false" data-pause-label="{{ section.settings.pause_label | escape }}" data-play-label="{{ section.settings.play_label | escape }}" hidden><span aria-hidden="true">Ⅱ</span></button>
+    <button class="scrolling-text__toggle" type="button" aria-label="{{ 'sections.slideshow.pause_slideshow' | t | escape }}" aria-pressed="false" data-pause-label="{{ 'sections.slideshow.pause_slideshow' | t | escape }}" data-play-label="{{ 'sections.slideshow.play_slideshow' | t | escape }}" hidden><span class="scrolling-text__pause" aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span><span class="scrolling-text__play" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span></button>
   </div>
 </scrolling-text>
 {% endif %}
@@ -18,22 +18,31 @@
   .scrolling-text { display: block; padding-block: var(--scroll-spacing); overflow: hidden; }
   .scrolling-text__inner { display: flex; align-items: center; gap: 1rem; }
   .scrolling-text__window { display: block; flex: 1; min-width: 0; overflow: hidden; color: inherit; text-decoration: none; }
-  .scrolling-text__window:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .scrolling-text--contained[data-animated] .scrolling-text__window { mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
   .scrolling-text__track { display: flex; width: max-content; max-width: 100%; }
   .scrolling-text[data-animated] .scrolling-text__track { max-width: none; animation: scrolling-text-travel var(--scroll-duration) linear infinite; }
-  .scrolling-text[data-paused] .scrolling-text__track, .scrolling-text:hover .scrolling-text__track, .scrolling-text:focus-within .scrolling-text__track { animation-play-state: paused; }
+  .scrolling-text[data-paused] .scrolling-text__track, .scrolling-text__window:hover .scrolling-text__track, .scrolling-text__window:focus .scrolling-text__track { animation-play-state: paused; }
   .scrolling-text__group { display: flex; align-items: center; flex-shrink: 0; }
-  .scrolling-text[data-animated] .scrolling-text__group { min-width: 100vw; justify-content: space-around; }
-  .scrolling-text__message { display: block; font-family: var(--font-heading-family); font-weight: var(--font-heading-weight); font-size: var(--scroll-size); line-height: 1.3; }
+  .scrolling-text__message { display: inline-flex; align-items: center; flex: none; gap: 2.5rem; margin: 0; padding-inline-end: 2.5rem; }
+  .scrolling-text__message:not(:has(.scrolling-text__separator)) { padding-inline-end: 5rem; }
   .scrolling-text[data-animated] .scrolling-text__message { white-space: nowrap; }
   .scrolling-text:not([data-animated]) .scrolling-text__group[aria-hidden], .scrolling-text:not([data-animated]) .scrolling-text__message[aria-hidden], .scrolling-text:not([data-animated]) .scrolling-text__separator { display: none; }
   .scrolling-text:not([data-animated]) .scrolling-text__track { width: 100%; justify-content: center; text-align: center; padding-inline: 2rem; }
-  .scrolling-text__separator { padding-inline: 2.5rem; }
-  .scrolling-text__toggle { display: grid; place-content: center; flex: 0 0 44px; min-height: 44px; margin-inline-end: 1rem; padding: 0; border: 1px solid rgba(var(--color-foreground), .2); border-radius: 50%; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .scrolling-text:not([data-animated]) .scrolling-text__message { padding: 0; }
+  a.scrolling-text__window .scrolling-text__text { text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: transparent; text-underline-offset: .2em; transition: text-decoration-color .2s ease, text-underline-offset .2s ease; }
+  a.scrolling-text__window:hover .scrolling-text__text, a.scrolling-text__window:focus-visible .scrolling-text__text { text-decoration-color: currentColor; text-underline-offset: .3em; }
+  .scrolling-text__toggle { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; margin-inline-end: 1rem; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
   .scrolling-text__toggle[hidden] { display: none; }
+  .scrolling-text__toggle > span { display: grid; place-items: center; width: 20px; height: 20px; }
+  .scrolling-text__toggle svg { display: block; width: 10px; height: 14px; }
+  .scrolling-text__toggle .scrolling-text__play, .scrolling-text[data-paused] .scrolling-text__pause { display: none; }
+  .scrolling-text[data-paused] .scrolling-text__play { display: grid; }
   @keyframes scrolling-text-travel { to { transform: translateX(-50%); } }
   [dir="rtl"] .scrolling-text[data-animated] .scrolling-text__track { animation-direction: reverse; }
-  @media (prefers-reduced-motion: reduce) { .scrolling-text[data-animated] .scrolling-text__track { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .scrolling-text[data-animated] .scrolling-text__track { animation: none; }
+    a.scrolling-text__window .scrolling-text__text { transition: none; }
+  }
 {% endstylesheet %}
 {% javascript %}
 if (!customElements.get('scrolling-text')) {
@@ -42,38 +51,133 @@ if (!customElements.get('scrolling-text')) {
       this.events?.abort(); this.events = new AbortController();
       const signal = this.events.signal;
       const button = this.querySelector('button');
+      this.window = this.querySelector('.scrolling-text__window');
+      this.groups = [...this.querySelectorAll('.scrolling-text__group')];
+      this.fillTrack = () => {
+        const first = this.groups[0]?.firstElementChild;
+        if (!first || !this.hasAttribute('data-animated')) return;
+        const width = first.getBoundingClientRect().width;
+        if (!width) return;
+        const count = Math.max(3, Math.ceil(this.window.clientWidth / width) + 1);
+        this.groups.forEach((group, groupIndex) => {
+          while (group.children.length > count) group.lastElementChild.remove();
+          while (group.children.length < count) { const copy = first.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); group.append(copy); }
+          [...group.children].forEach((item, i) => {
+            if (groupIndex > 0 || i > 0) item.setAttribute('aria-hidden', 'true');
+            else item.removeAttribute('aria-hidden');
+          });
+        });
+      };
       this.motion = matchMedia('(prefers-reduced-motion: reduce)');
       this.updateMotion = () => {
         this.toggleAttribute('data-animated', !this.motion.matches);
         button.hidden = this.motion.matches;
+        this.fillTrack();
       };
       this.motion.addEventListener('change', this.updateMotion, {signal});
       button.addEventListener('click', () => {
         const paused = this.toggleAttribute('data-paused');
         button.setAttribute('aria-pressed', String(paused));
         button.setAttribute('aria-label', paused ? button.dataset.playLabel : button.dataset.pauseLabel);
-        button.querySelector('span').textContent = paused ? '▶' : 'Ⅱ';
       }, {signal});
       this.updateMotion();
+      this.resize = new ResizeObserver(this.fillTrack);
+      if (this.window) this.resize.observe(this.window);
+      document.fonts?.ready.then(() => { if (this.isConnected) this.fillTrack(); });
     }
-    disconnectedCallback() { this.events?.abort(); }
+    disconnectedCallback() { this.events?.abort(); this.resize?.disconnect(); }
   });
 }
 {% endjavascript %}
 {% schema %}
 {
-  "name":"Scrolling text", "tag":"section", "class":"section", "disabled_on":{"groups":["header","footer"]},
-  "settings":[
-    {"type":"text","id":"text","label":"Text","default":"A little something to make their day."},
-    {"type":"url","id":"link","label":"Link"},
-    {"type":"range","id":"text_size","label":"Text size","min":20,"max":80,"step":2,"unit":"px","default":36},
-    {"type":"range","id":"duration","label":"Loop duration","min":10,"max":60,"step":5,"unit":"s","default":35},
-    {"type":"range","id":"padding","label":"Vertical spacing","min":12,"max":80,"step":4,"unit":"px","default":28},
-    {"type":"checkbox","id":"constrain_width","label":"Page width","default":false},
-    {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"},
-    {"type":"header","content":"Accessibility"},
-    {"type":"text","id":"pause_label","label":"Pause label","default":"Pause scrolling text"},
-    {"type":"text","id":"play_label","label":"Play label","default":"Resume scrolling text"}
-  ],"presets":[{"name":"Scrolling text"}]
+  "name": "Scrolling text",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "A little something to make their day."
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "default": "h1",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        },
+        {
+          "value": "hxl",
+          "label": "Extra large"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "duration",
+      "label": "Loop duration",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Vertical spacing",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "checkbox",
+      "id": "constrain_width",
+      "label": "Page width",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrolling text"
+    }
+  ]
 }
 {% endschema %}

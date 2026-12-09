@@ -42,6 +42,11 @@
 
   #{{ section_id }} .editorial-push {
     width: 100%;
+    padding: {{ section.settings.outer_spacing }}px;
+  }
+
+  @media (max-width: 749px) {
+    #{{ section_id }} .editorial-push { padding: min({{ section.settings.outer_spacing }}px, 24px); }
   }
 
   #{{ section_id }} .editorial-push__grid {
@@ -457,6 +462,7 @@
       "content": "Layout"
     },
     {"type":"checkbox","id":"constrain_width","label":"Page width","default":false},
+    {"type":"range","id":"outer_spacing","label":"Outer spacing","min":0,"max":80,"step":4,"unit":"px","default":0},
     {
       "type": "select",
       "id": "content_position",

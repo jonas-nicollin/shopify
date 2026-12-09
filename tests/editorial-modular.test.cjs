@@ -62,7 +62,7 @@ test('scrolling text can be paused and becomes static when reduced motion is req
   const source=fs.readFileSync('sections/scrolling-text.liquid','utf8');
   const js=source.match(/{% javascript %}([\s\S]*?){% endjavascript %}/)[1];
   let motion;
-  const dom=new JSDOM(`<scrolling-text><button data-play-label="Play" data-pause-label="Pause"><span></span></button></scrolling-text><script>${js}</script>`,{runScripts:'dangerously',beforeParse(w){motion=new w.EventTarget();motion.matches=false;w.matchMedia=()=>motion;}});
+  const dom=new JSDOM(`<scrolling-text><div class="scrolling-text__window"><div class="scrolling-text__group"><span>Message</span></div><div class="scrolling-text__group" aria-hidden="true"><span>Message</span></div></div><button data-play-label="Play" data-pause-label="Pause"><span></span></button></scrolling-text><script>${js}</script>`,{runScripts:'dangerously',beforeParse(w){motion=new w.EventTarget();motion.matches=false;w.matchMedia=()=>motion;w.ResizeObserver=class{observe(){} disconnect(){}};}});
   const element=dom.window.document.querySelector('scrolling-text'), button=element.querySelector('button');
   assert.equal(element.hasAttribute('data-animated'),true);
   button.click(); assert.equal(element.hasAttribute('data-paused'),true);assert.equal(button.getAttribute('aria-label'),'Play');
@@ -71,5 +71,14 @@ test('scrolling text can be paused and becomes static when reduced motion is req
   assert.equal(element.hasAttribute('data-animated'),false);assert.equal(button.hidden,true);
   motion.matches=false;motion.dispatchEvent(new dom.window.Event('change'));
   assert.equal(element.hasAttribute('data-animated'),true);assert.equal(button.hidden,false);
+  // Short messages must still fill a wide viewport with equal loop halves.
+  Object.defineProperty(element.window,'clientWidth',{value:1200,configurable:true});
+  element.groups[0].firstElementChild.getBoundingClientRect=()=>({width:100});
+  element.fillTrack();
+  assert.deepEqual(Array.from(element.groups,group=>group.children.length),[13,13]);
+  assert.equal(element.groups[0].firstElementChild.hasAttribute('aria-hidden'),false);
+  assert.equal(element.querySelectorAll('[aria-hidden="true"]').length,26);
+  Object.defineProperty(element.window,'clientWidth',{value:200}); element.fillTrack();
+  assert.deepEqual(Array.from(element.groups,group=>group.children.length),[3,3]);
   dom.window.close();
 });

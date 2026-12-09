@@ -1,6 +1,6 @@
 # Shopify editorial components
 
-Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.13**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
+Reusable product grids, image galleries and collection navigation for **Dawn 15.2.0**. This repository is a component library, not a complete Shopify theme. The current version is **0.14.14**. Dawn **16.2.0** has been checked separately in an unpublished review draft; its native host wrappers remain separate integration patches.
 
 ## Install into a draft
 
@@ -89,3 +89,5 @@ See [v0.14.11](docs/migration-v14-11.md) for the theme-owned restock form, separ
 Independent editorial introduction, chapter and gallery sections support native section and image-block ordering, with automatic chapter navigation. A configurable received gift-card webpage and optional matching notification use the host typography and native gift-card data. See [the v0.14.12 migration](docs/migration-v14-12.md) for preserving merchant content and keeping store-wide email changes separate from draft work.
 
 Story introduction, chapter and gallery now support automatic short links, bounded chapter navigation and Shopify videos. Chapters offer full-width media; Editorial push offers optional Page width. A new Scrolling text section supports pause and reduced motion, and the received gift card uses a full-page image with a centred panel. See [the v0.14.13 migration](docs/migration-v14-13.md).
+
+Scrolling text now uses the same heading sizes as Editorial push, an optional separator, native Dawn SVG controls and soft edges when contained. Editorial push adds optional outer spacing. The received gift card groups its amount, code and copy action in one frame, with a separate service area. See [the v0.14.14 migration](docs/migration-v14-14.md) for setting migration and icon dependencies.

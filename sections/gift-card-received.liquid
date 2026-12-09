@@ -21,35 +21,36 @@
     </a>
   </header>
 
-      <p class="gift-received__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% if section.settings.eyebrow != blank %}<p class="gift-received__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
       <h1>{{ section.settings.heading | escape }}</h1>
       {% if recipient_name != blank %}<p class="gift-received__recipient">{{ section.settings.for_label | escape }} {{ recipient_name | escape }}</p>{% endif %}
       {% if section.settings.introduction != blank %}<div class="gift-received__introduction rte">{{ section.settings.introduction }}</div>{% endif %}
       {% if gift_card.message != blank %}<blockquote class="gift-received__message">{{ gift_card.message | escape | newline_to_br }}</blockquote>{% endif %}
       <div class="gift-received__details">
-        <p class="gift-received__amount">{{ gift_card.balance | money_with_currency }}</p>
+        <div class="gift-received__value"><label class="gift-received__code-label" for="GiftCode-{{ section.id }}">{{ section.settings.code_label | escape }}</label><p class="gift-received__amount">{{ gift_card.balance | money_with_currency }}</p></div>
         {% if gift_card.balance != gift_card.initial_value %}<p class="gift-received__balance">{{ section.settings.balance_label | escape }} · {{ section.settings.initial_label | escape }} {{ gift_card.initial_value | money_with_currency }}</p>{% endif %}
         {% if gift_card.enabled == false %}<p role="status">{{ section.settings.disabled_label | escape }}</p>
         {% elsif gift_card.expired %}<p role="status">{{ 'gift_cards.issued.expired' | t }}</p>
         {% elsif gift_card.balance <= 0 %}<p role="status">{{ section.settings.spent_label | escape }}</p>{% endif %}
         {% if gift_card.expires_on %}{% assign expiry_date = gift_card.expires_on | date: format: 'date' %}<p>{{ 'gift_cards.issued.expiration_date' | t: expires_on: expiry_date }}</p>{% endif %}
-        <label class="gift-received__code-label" for="GiftCode-{{ section.id }}">{{ section.settings.code_label | escape }}</label>
         <input id="GiftCode-{{ section.id }}" class="gift-received__code" value="{{ gift_card.code | format_code | escape }}" readonly autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="GiftInstructions-{{ section.id }}">
-        <p id="GiftInstructions-{{ section.id }}" class="gift-received__instructions">{{ section.settings.instructions | escape }}</p>
+        {% if usable %}<button type="button" class="gift-received__copy no-print" data-copy disabled>{{ 'gift_cards.issued.copy_code' | t }}</button>{% endif %}
+        <p class="gift-received__feedback" role="status" aria-live="polite"></p>
       </div>
       <div class="gift-received__actions no-print">
         <a href="{{ discover_url }}" class="gift-received__button">{{ section.settings.shop_label | escape }}</a>
-        {% if usable %}<button type="button" class="gift-received__button gift-received__button--secondary" data-copy disabled>{{ 'gift_cards.issued.copy_code' | t }}</button>{% endif %}
       </div>
-      <p class="gift-received__feedback" role="status" aria-live="polite"></p>
-      <div class="gift-received__service no-print">
+      <div class="gift-received__service">
+        <p id="GiftInstructions-{{ section.id }}" class="gift-received__instructions">{{ section.settings.instructions | escape }}</p>
         <p>{{ section.settings.help_text | escape }} <a href="{{ help_url }}">{{ section.settings.help_label | escape }}</a></p>
-        <button type="button" class="gift-received__print" disabled>{{ section.settings.print_label | escape }}</button>
-      </div>
+        <div class="gift-received__utilities">
+        <button type="button" class="gift-received__print no-print" disabled>{{ section.settings.print_label | escape }}</button>
       {% if usable %}
         {% if gift_card.pass_url %}<a class="gift-received__wallet no-print" href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"></a>{% endif %}
         {% if section.settings.show_qr %}<details class="gift-received__qr"><summary>{{ section.settings.qr_label | escape }}</summary><div data-qr data-identifier="{{ gift_card.qr_identifier | escape }}" data-alt="{{ 'gift_cards.issued.qr_image_alt' | t | escape }}"></div></details>{% endif %}
       {% endif %}
+        </div>
+      </div>
     </div>
   </main>
 </gift-card-received>
@@ -69,25 +70,29 @@
   .gift-received__recipient { margin: 0 0 1.6rem; }
   .gift-received__introduction { max-width: 48rem; }
   .gift-received__message { border: 0; border-block: 1px solid rgba(var(--color-foreground), .16); padding: 1.8rem 0; margin: 2rem 0; font: inherit; font-size: 2rem; overflow-wrap: anywhere; }
-  .gift-received__details { margin-top: 2rem; }
-  .gift-received__amount { font-size: 2.8rem; margin: 0; }
+  .gift-received__details { margin-top: 2.4rem; padding: 1.6rem; border: 1px solid rgba(var(--color-foreground), .24); }
+  .gift-received__value { display: flex; align-items: baseline; justify-content: space-between; gap: 1.6rem; text-align: start; }
+  .gift-received__amount { font-size: 2rem; margin: 0; white-space: nowrap; }
   .gift-received__balance { font-size: 1.5rem; margin: .5rem 0 0; }
-  .gift-received__code-label { display: block; margin-top: 2.4rem; font-size: 1.5rem; }
-  .gift-received__code { display: block; width: 100%; padding: .8rem 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: clamp(1.7rem, 2vw, 2rem); text-align: center; }
+  .gift-received__code-label { display: block; font-size: 1.4rem; }
+  .gift-received__code { display: block; width: 100%; padding: 1.6rem 0 .4rem; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: clamp(1.7rem, 2vw, 2rem); text-align: center; }
   .gift-received__instructions { font-size: 1.5rem; margin: .4rem 0 0; color: rgba(var(--color-foreground), .7); }
   .gift-received__actions { display: grid; gap: 1rem; margin-top: 2rem; }
   .gift-received__button { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: .8rem 1.6rem; border: 1px solid rgb(var(--color-button)); border-radius: var(--buttons-radius, 0); background: rgb(var(--color-button)); color: rgb(var(--color-button-label)); font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
-  .gift-received__button--secondary { background: transparent; color: rgb(var(--color-foreground)); border-color: rgba(var(--color-foreground), .6); }
   .gift-received__button:disabled { opacity: .5; cursor: default; }
-  .gift-received__feedback { min-height: 1.5em; margin: .8rem 0; font-size: 1.5rem; }
-  .gift-received__service { margin-top: 2rem; font-size: 1.5rem; }
+  .gift-received__copy { min-height: 44px; padding: .6rem 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.5rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3rem; cursor: pointer; }
+  .gift-received__copy:disabled { opacity: .5; cursor: default; }
+  .gift-received__feedback { margin: .4rem 0 0; font-size: 1.4rem; }
+  .gift-received__feedback:empty { display: none; }
+  .gift-received__service { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid rgba(var(--color-foreground), .16); font-size: 1.4rem; text-align: start; }
   .gift-received__service p { margin: 0 0 .8rem; }
-  .gift-received__service a, .gift-received__print { color: inherit; text-underline-offset: .3rem; }
+  .gift-received__service a, .gift-received__print { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .3rem; }
   .gift-received__print { padding: 0; border: 0; background: transparent; font: inherit; text-decoration: underline; cursor: pointer; }
-  .gift-received__wallet { display: block; margin-top: 2rem; }
-  .gift-received__qr { margin-top: 2rem; font-size: 1.5rem; }
+  .gift-received__utilities { display: flex; flex-wrap: wrap; align-items: baseline; gap: .8rem 1.6rem; }
+  .gift-received__wallet { display: block; }
+  .gift-received__qr { font-size: inherit; }
   .gift-received__qr summary { cursor: pointer; }
-  .gift-received__qr [data-qr] { width: 96px; margin: 1.2rem auto 0; }
+  .gift-received__qr [data-qr] { width: 96px; margin: 1.2rem 0 0; }
   @media print {
     .gift-received .no-print, .gift-received__art, .gift-received__feedback { display: none; }
     .gift-received__layout { display: block; min-height: 0; padding: 0; }
@@ -131,10 +136,10 @@ if (!customElements.get('gift-card-received')) {
 {
   "name":"Gift card received", "settings":[
     {"type":"image_picker","id":"image","label":"Image"},
-    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"A gift for you"},
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Gift card"},
     {"type":"text","id":"heading","label":"Heading","default":"A little colour, just for you."},
     {"type":"richtext","id":"introduction","label":"Introduction","default":"<p>Someone thought of you. Find the piece that feels like you, and make it yours.</p>"},
-    {"type":"text","id":"for_label","label":"Recipient prefix","default":"For"},
+    {"type":"text","id":"for_label","label":"Before recipient name","default":"For"},
     {"type":"header","content":"Card details"},
     {"type":"text","id":"code_label","label":"Code label","default":"Your gift card code"},
     {"type":"text","id":"instructions","label":"Instructions","default":"Enter this code at checkout. Keep this page to check your remaining balance."},
