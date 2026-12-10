@@ -1,0 +1,20 @@
+{
+  "gift_cards": {
+    "received": {
+      "for_recipient": "For {{ name }}",
+      "code_label": "Your gift card code",
+      "copy": "Copy",
+      "copy_error": "Select and copy the code above.",
+      "instructions": "Enter this code at checkout.",
+      "keep_page": "Keep this page to check your remaining balance.",
+      "balance": "Remaining balance",
+      "original_value": "Original gift",
+      "disabled": "This gift card is no longer active. Please contact us if you need help.",
+      "spent": "This gift has been enjoyed in full.",
+      "help": "A question, or a little help choosing?",
+      "contact": "Contact us",
+      "print": "Print your gift card",
+      "show_qr": "Show QR code"
+    }
+  }
+}

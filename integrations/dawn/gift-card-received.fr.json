@@ -1,0 +1,20 @@
+{
+  "gift_cards": {
+    "received": {
+      "for_recipient": "Pour {{ name }}",
+      "code_label": "Le code de votre carte cadeau",
+      "copy": "Copier",
+      "copy_error": "Sélectionnez et copiez le code ci-dessus.",
+      "instructions": "Saisissez ce code au moment du paiement.",
+      "keep_page": "Conservez cette page pour consulter votre solde.",
+      "balance": "Solde disponible",
+      "original_value": "Montant initial",
+      "disabled": "Cette carte cadeau n’est plus active. Contactez-nous si vous avez besoin d’aide.",
+      "spent": "Cette carte cadeau a été utilisée en totalité.",
+      "help": "Une question ou besoin d’aide pour choisir ?",
+      "contact": "Contactez-nous",
+      "print": "Imprimer votre carte cadeau",
+      "show_qr": "Afficher le code QR"
+    }
+  }
+}

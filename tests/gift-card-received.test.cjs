@@ -8,7 +8,13 @@ const schema = JSON.parse(source.match(/{% schema %}([\s\S]*?){% endschema %}/)[
 const settings = Object.fromEntries(schema.settings.filter(s => s.id).map(s => [s.id, s.default]));
 const markup = source.replace(/{% schema %}[\s\S]*?{% endschema %}/, '').replace(/{% stylesheet %}[\s\S]*?{% endstylesheet %}/, '').replace(/{% javascript %}/, '<script>').replace(/{% endjavascript %}/, '</script>');
 const engine = new Liquid();
-engine.registerFilter('t', key => key);
+const labels = JSON.parse(fs.readFileSync('integrations/dawn/gift-card-received.en.default.json', 'utf8'));
+engine.registerFilter('t', (key, ...args) => {
+  let value = key.split('.').reduce((obj, k) => obj?.[k], labels) || key;
+  for (const [name, replacement] of args) value = value.replace('{{ ' + name + ' }}', replacement);
+  return value;
+});
+engine.registerFilter('inline_asset_content', () => '<svg aria-hidden="true"></svg>');
 engine.registerFilter('money_with_currency', n => `CHF ${(n / 100).toFixed(2)}`);
 engine.registerFilter('format_code', code => code.match(/.{1,4}/g).join(' '));
 const render = extra => engine.parseAndRender(markup, {section: {id:'gift', settings}, settings:{}, shop:{url:'https://example.com', email:'help@example.com', name:'Shop'}, gift_card:{enabled:true, balance:10000, initial_value:10000, code:'ABCD1234EFGH5678', ...extra}});
@@ -43,10 +49,11 @@ test('copy removes spacing and a refused clipboard selects the actual code for m
   dom.window.navigator.clipboard.writeText = async () => {throw new Error('denied');};
   doc.querySelector('[data-copy]').click();
   await new Promise(resolve => setImmediate(resolve));
-  const field = doc.querySelector('input');
-  assert.equal(doc.activeElement,field);
-  assert.equal(field.selectionEnd,field.value.length);
-  assert.equal(doc.querySelector('.gift-received__feedback').textContent,settings.copy_error);
+  assert.equal(doc.activeElement,doc.querySelector('.gift-received__details'));
+  assert.equal(dom.window.getSelection().toString(),'ABCD 1234 EFGH 5678');
+  assert.equal(doc.querySelector('.gift-received__feedback').textContent,labels.gift_cards.received.copy_error);
+  assert.equal(doc.querySelector('.gift-received__details button'),null);
+  assert.equal(doc.querySelectorAll('[data-copy]').length,1);
   dom.window.close();
 });
 
@@ -60,4 +67,25 @@ test('matching notification renders buyer and recipient cases without script or 
     assert.match(doc.body.textContent,/<b>Love<\/b>/);
     assert.equal(doc.body.textContent.includes('Sam thought of you.'),Boolean(recipient));
   }
+});
+
+test('background video respects reduced motion, manual pause and page visibility', () => {
+  const js = source.match(/{% javascript %}([\s\S]*?){% endjavascript %}/)[1];
+  let motion, hidden=false, plays=0;
+  const dom=new JSDOM(`<gift-card-received><video></video><button class="gift-received__video-toggle" hidden data-play-label="Play" data-pause-label="Pause"></button><button class="gift-received__print"></button></gift-card-received><script>${js}</script>`,{runScripts:'dangerously',beforeParse(w){
+    motion=new w.EventTarget();motion.matches=true;w.matchMedia=()=>motion;
+    Object.defineProperty(w.document,'hidden',{get:()=>hidden});
+    Object.defineProperty(w.HTMLMediaElement.prototype,'paused',{get(){return this._paused!==false;}});
+    w.HTMLMediaElement.prototype.play=function(){plays++;this._paused=false;this.dispatchEvent(new w.Event('playing'));return Promise.resolve();};
+    w.HTMLMediaElement.prototype.pause=function(){this._paused=true;this.dispatchEvent(new w.Event('pause'));};
+  }});
+  const doc=dom.window.document, video=doc.querySelector('video'), toggle=doc.querySelector('.gift-received__video-toggle');
+  assert.equal(plays,0);assert.equal(toggle.getAttribute('aria-label'),'Play');
+  motion.matches=false;motion.dispatchEvent(new dom.window.Event('change'));assert.equal(video.paused,false);
+  toggle.click();assert.equal(video.paused,true);
+  hidden=true;doc.dispatchEvent(new dom.window.Event('visibilitychange'));hidden=false;doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  assert.equal(video.paused,true,'manual pause survives visibility changes');
+  toggle.click();assert.equal(video.paused,false);
+  motion.matches=true;motion.dispatchEvent(new dom.window.Event('change'));assert.equal(video.paused,true);
+  doc.querySelector('gift-card-received').remove();dom.window.close();
 });
