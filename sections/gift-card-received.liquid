@@ -42,7 +42,7 @@
         {% elsif gift_card.balance <= 0 %}<span role="status">{{ 'gift_cards.received.spent' | t }}</span>{% endif %}
         {% if gift_card.expires_on %}{% assign expiry_date = gift_card.expires_on | date: format: 'date' %}<span>{{ 'gift_cards.issued.expiration_date' | t: expires_on: expiry_date }}</span>{% endif %}
         <span id="GiftCode-{{ section.id }}" class="gift-received__code" dir="ltr">{{ gift_card.code | format_code | escape }}</span>
-        {% if usable %}<span class="gift-received__copy no-print">{{ 'icon-copy.svg' | inline_asset_content }} {{ 'gift_cards.received.copy' | t }}</span>{% endif %}
+        {% if usable %}<span class="gift-received__copy no-print">{{ 'icon-copy.svg' | inline_asset_content }} <span data-copy-label>{{ 'gift_cards.received.copy' | t }}</span></span>{% endif %}
       {% if usable %}</button>{% else %}</div>{% endif %}
       <p class="gift-received__feedback" role="status" aria-live="polite"></p>
       <div class="gift-received__actions no-print">
@@ -55,9 +55,10 @@
         <button type="button" class="gift-received__print no-print" disabled>{{ 'gift_cards.received.print' | t }}</button>
       {% if usable %}
         {% if gift_card.pass_url %}<a class="gift-received__wallet no-print" href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"></a>{% endif %}
-        {% if section.settings.show_qr %}<details class="gift-received__qr"><summary>{{ 'gift_cards.received.show_qr' | t }}</summary><div data-qr data-identifier="{{ gift_card.qr_identifier | escape }}" data-alt="{{ 'gift_cards.issued.qr_image_alt' | t | escape }}"></div></details>{% endif %}
+        {% if section.settings.show_qr %}<button type="button" class="gift-received__qr-toggle no-print" aria-expanded="false" aria-controls="GiftQr-{{ section.id }}" disabled>{{ 'gift_cards.received.show_qr' | t }}</button>{% endif %}
       {% endif %}
         </div>
+        {% if usable and section.settings.show_qr %}<div id="GiftQr-{{ section.id }}" class="gift-received__qr" data-qr data-identifier="{{ gift_card.qr_identifier | escape }}" data-alt="{{ 'gift_cards.issued.qr_image_alt' | t | escape }}" hidden></div>{% endif %}
       </div>
     </div>
   </main>
@@ -100,23 +101,22 @@
   .gift-received__button:disabled { opacity: .5; cursor: default; }
   .gift-received__copy { display: inline-flex; align-items: center; gap: .6rem; min-height: 32px; font-size: 1.4rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3rem; }
   .gift-received__copy svg { width: 11px; height: 13px; }
+  .gift-received__copy-source { position: fixed; inset: 0 auto auto 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
   .gift-received__feedback { margin: .4rem 0 0; font-size: 1.4rem; }
   .gift-received__feedback:empty { display: none; }
   .gift-received__service { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid rgba(var(--color-foreground), .16); font-size: 1.4rem; text-align: center; }
   .gift-received__service p { margin: 0 0 .8rem; }
-  .gift-received__service a, .gift-received__print { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .3rem; }
-  .gift-received__print { padding: 0; border: 0; background: transparent; font: inherit; text-decoration: underline; cursor: pointer; }
+  .gift-received__service a, .gift-received__print, .gift-received__qr-toggle { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .3rem; }
+  .gift-received__print, .gift-received__qr-toggle { padding: 0; border: 0; background: transparent; font: inherit; text-decoration: underline; cursor: pointer; }
   .gift-received__utilities { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .8rem 1.6rem; }
   .gift-received__wallet { display: block; }
-  .gift-received__qr { font-size: inherit; }
-  .gift-received__qr summary { cursor: pointer; list-style: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3rem; }
-  .gift-received__qr summary::-webkit-details-marker { display: none; }
-  .gift-received__qr [data-qr] { width: 96px; margin: 1.2rem auto 0; }
+  .gift-received__qr { width: 184px; max-width: 100%; margin: 2rem auto 0; }
+  .gift-received__qr img, .gift-received__qr canvas { max-width: 100%; height: auto; }
   @media print {
     .gift-received .no-print, .gift-received__art, .gift-received__feedback { display: none; }
     .gift-received__layout { display: block; min-height: 0; padding: 0; }
     .gift-received__content { padding: 2rem; margin-inline: auto; }
-    .gift-received__qr > div { display: block !important; }
+    .gift-received__qr { display: block !important; }
   }
 {% endstylesheet %}
 {% javascript %}
@@ -128,16 +128,32 @@ if (!customElements.get('gift-card-received')) {
       const copy = this.querySelector('[data-copy]');
       if (copy) {
         copy.disabled = false;
+        const label = copy.querySelector('[data-copy-label]');
+        const originalLabel = label.textContent;
+        const feedback = this.querySelector('.gift-received__feedback');
+        const legacyCopy = (text) => {
+          const input = document.createElement('textarea');
+          input.className = 'gift-received__copy-source'; input.value = text; input.readOnly = true; input.tabIndex = -1;
+          this.append(input); input.focus({preventScroll: true}); input.select(); input.setSelectionRange(0, text.length);
+          let copied = false;
+          try { copied = document.execCommand('copy') === true; } catch (_) {}
+          input.remove(); copy.focus({preventScroll: true});
+          return copied;
+        };
         copy.addEventListener('click', async () => {
+          const text = field.textContent.replace(/\s/g, '');
+          let copied = false;
           try {
             if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
-            await navigator.clipboard.writeText(field.textContent.replace(/\s/g, ''));
-            this.querySelector('[role="status"].gift-received__feedback').textContent = this.dataset.copySuccess;
-          } catch (_) {
+            await navigator.clipboard.writeText(text); copied = true;
+          } catch (_) { copied = legacyCopy(text); }
+          label.textContent = copied ? this.dataset.copySuccess : originalLabel;
+          feedback.classList.toggle('visually-hidden', copied);
+          feedback.textContent = copied ? this.dataset.copySuccess : this.dataset.copyError;
+          if (!copied) {
             copy.focus();
             const range = document.createRange(); range.selectNodeContents(field);
             const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
-            this.querySelector('.gift-received__feedback').textContent = this.dataset.copyError;
           }
         }, {signal});
       }
@@ -170,8 +186,16 @@ if (!customElements.get('gift-card-received')) {
       const print = this.querySelector('.gift-received__print');
       print.disabled = false; print.addEventListener('click', () => window.print(), {signal});
       const qr = this.querySelector('[data-qr]');
+      const qrToggle = this.querySelector('.gift-received__qr-toggle');
+      if (qr && qrToggle) {
+        qrToggle.disabled = false;
+        qrToggle.addEventListener('click', () => {
+          qr.hidden = !qr.hidden;
+          qrToggle.setAttribute('aria-expanded', String(!qr.hidden));
+        }, {signal});
+      }
       const renderQr = () => {
-        if (qr && !qr.hasChildNodes() && typeof QRCode !== 'undefined') new QRCode(qr, {text: qr.dataset.identifier, width: 96, height: 96, imageAltText: qr.dataset.alt});
+        if (qr && !qr.hasChildNodes() && typeof QRCode !== 'undefined') new QRCode(qr, {text: qr.dataset.identifier, width: 184, height: 184, imageAltText: qr.dataset.alt});
       };
       renderQr(); window.addEventListener('load', renderQr, {once: true, signal});
     }

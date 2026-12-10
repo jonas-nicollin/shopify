@@ -1,5 +1,5 @@
 {% if section.settings.text != blank %}
-<scrolling-text class="scrolling-text{% if section.settings.constrain_width %} scrolling-text--contained{% endif %} color-{{ section.settings.color_scheme }} gradient" style="--scroll-duration: {{ section.settings.duration }}s; --scroll-spacing: {{ section.settings.padding }}px; --scroll-item-spacing: {{ section.settings.item_spacing | default: 25 }}px;">
+<scrolling-text class="scrolling-text{% if section.settings.constrain_width %} scrolling-text--contained{% endif %} color-{{ section.settings.color_scheme }} gradient" style="--scroll-duration: {{ section.settings.duration }}s; --scroll-spacing: {{ section.settings.padding }}px; --scroll-item-spacing: {{ section.settings.item_spacing | default: 24 }}px;">
   <div class="scrolling-text__inner{% if section.settings.constrain_width %} page-width{% endif %}">
     {% if section.settings.link != blank %}<a class="scrolling-text__window" href="{{ section.settings.link }}">{% else %}<div class="scrolling-text__window">{% endif %}
       <div class="scrolling-text__track">
@@ -118,9 +118,9 @@ if (!customElements.get('scrolling-text')) {
       "label": "Spacing",
       "min": 0,
       "max": 100,
-      "step": 5,
+      "step": 4,
       "unit": "px",
-      "default": 25
+      "default": 24
     },
     {
       "type": "url",

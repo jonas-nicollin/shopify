@@ -45,6 +45,8 @@ test('copy removes spacing and a refused clipboard selects the actual code for m
   doc.querySelector('[data-copy]').click();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(copied,'ABCD1234EFGH5678');
+  assert.equal(doc.querySelector('[data-copy-label]').textContent,'gift_cards.issued.copy_code_success');
+  assert.ok(doc.querySelector('.gift-received__feedback').classList.contains('visually-hidden'));
   assert.equal(doc.querySelector('.gift-received__feedback').textContent,'gift_cards.issued.copy_code_success');
   dom.window.navigator.clipboard.writeText = async () => {throw new Error('denied');};
   doc.querySelector('[data-copy]').click();
@@ -52,8 +54,56 @@ test('copy removes spacing and a refused clipboard selects the actual code for m
   assert.equal(doc.activeElement,doc.querySelector('.gift-received__details'));
   assert.equal(dom.window.getSelection().toString(),'ABCD 1234 EFGH 5678');
   assert.equal(doc.querySelector('.gift-received__feedback').textContent,labels.gift_cards.received.copy_error);
+  assert.equal(doc.querySelector('[data-copy-label]').textContent,labels.gift_cards.received.copy);
+  assert.equal(doc.querySelector('.gift-received__feedback').classList.contains('visually-hidden'),false);
+  assert.equal(doc.querySelector('textarea'),null);
   assert.equal(doc.querySelector('.gift-received__details button'),null);
   assert.equal(doc.querySelectorAll('[data-copy]').length,1);
+  dom.window.close();
+});
+
+test('clipboard fallback confirms only a successful copy and cleans up the temporary field', async () => {
+  let copied;
+  const dom = new JSDOM(await render(), {runScripts:'dangerously', beforeParse(w) {
+    w.navigator.clipboard = {writeText:async () => {throw new Error('iframe policy');}};
+    w.document.execCommand = command => {
+      assert.equal(command,'copy');
+      const field=w.document.activeElement;
+      copied=field.value.substring(field.selectionStart,field.selectionEnd);
+      return true;
+    };
+  }});
+  const doc=dom.window.document;
+  doc.querySelector('[data-copy]').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(copied,'ABCD1234EFGH5678');
+  assert.equal(doc.querySelector('[data-copy-label]').textContent,'gift_cards.issued.copy_code_success');
+  assert.equal(doc.activeElement,doc.querySelector('[data-copy]'));
+  assert.equal(doc.querySelector('textarea'),null);
+  doc.execCommand=()=>false;
+  doc.querySelector('[data-copy]').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(doc.querySelector('[data-copy-label]').textContent,labels.gift_cards.received.copy);
+  dom.window.close();
+});
+
+test('QR opens beneath the utilities, toggles accessibly, and uses the card identifier', async () => {
+  let payload;
+  const dom=new JSDOM(await render({qr_identifier:'test-card-identifier'}), {runScripts:'dangerously', beforeParse(w) {
+    w.QRCode=function(element,options){payload=options;element.append(w.document.createElement('canvas'));};
+  }});
+  const doc=dom.window.document, toggle=doc.querySelector('.gift-received__qr-toggle'), qr=doc.querySelector('[data-qr]');
+  assert.equal(payload.text,'test-card-identifier');
+  assert.equal(payload.width,184);
+  assert.equal(qr.hidden,true);
+  assert.equal(qr.previousElementSibling,doc.querySelector('.gift-received__utilities'));
+  toggle.click();
+  assert.equal(qr.hidden,false);
+  assert.equal(toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(toggle.getAttribute('aria-controls'),qr.id);
+  toggle.click();
+  assert.equal(qr.hidden,true);
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
   dom.window.close();
 });
 
