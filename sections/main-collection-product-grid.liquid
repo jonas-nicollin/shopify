@@ -93,7 +93,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                 assign secondary_hover = section.settings.show_secondary_image
                 assign curated = section.settings.editorial_files_only
                 assign media_path = section.settings.editorial_media_path | strip | split: '.'
-                assign media_cursor = 0
+                assign columns = section.settings.columns_desktop
+                assign mobile_columns = section.settings.columns_mobile | default: '2' | plus: 0
+                assign side_columns = columns | minus: 2 | at_least: 0
+                assign inset_size = '0'
+                if section.settings.editorial_inset
+                  assign inset_size = section.settings.editorial_inset_size | default: '40'
+                endif
                 assign shown_files = '|'
               %}
               {% for product in collection.products %}
@@ -103,6 +109,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                   assign editorial = false
                   if section.settings.enable_editorial and position > 0 and remainder == 0
                     assign editorial = true
+                    if curated and forloop.rindex <= side_columns
+                      assign editorial = false
+                    endif
                   endif
                   assign lazy_load = true
                   if forloop.index <= section.settings.columns_desktop
@@ -116,15 +125,24 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                     assign source_product = product
                     assign start_at = forloop.index0
                     assign scan_limit = 1
+                    assign sequence = position | divided_by: section.settings.editorial_interval
+                    assign preferred_side = sequence | modulo: 2
+                    assign side = preferred_side
                     if curated
-                      assign start_at = media_cursor
-                      assign scan_limit = section.settings.products_per_page
+                      comment
+                        With four columns the first card touches a left insert, the second a right insert.
+                        Both also touch the full-width insert on a two-column phone.
+                      endcomment
+                      assign side = 1
+                      assign row_start = start_at | modulo: columns
+                      if columns == 4 and mobile_columns == 2 and row_start == 0
+                        assign scan_limit = 2
+                      endif
                     else
                       assign media = product.images[1] | default: product.featured_image
                     endif
                     if media_path.size == 2 or media_path.size == 3
                       for candidate in collection.products offset: start_at limit: scan_limit
-                        assign media_cursor = media_cursor | plus: 1
                         assign field = candidate.metafields[media_path[0]][media_path[1]].value
                         assign file = field
                         if media_path.size == 3
@@ -134,31 +152,38 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                           continue
                         endunless
                         assign file_id = file.id | default: file.preview_image.src | default: file.src
-                        if curated and file_id != blank
+                        if curated
+                          if file_id == blank
+                            continue
+                          endif
                           assign token = file_id | prepend: '|' | append: '|'
                           if shown_files contains token
                             continue
                           endif
-                          assign shown_files = shown_files | append: token
+                          if forloop.index == 2
+                            assign side = 0
+                          endif
+                          assign selected_token = token
                         endif
                         assign source_product = candidate
                         assign media = file
                         assign override = field
-                        break
+                        if curated == false or side == preferred_side
+                          break
+                        endif
                       endfor
                     endif
-                    assign sequence = position | divided_by: section.settings.editorial_interval
-                    assign side = sequence | modulo: 2
                     assign photo = media.preview_image | default: media
                     assign alt = override.alt.value | default: media.alt | default: photo.alt | default: source_product.title
                   %}
                   {% if media and photo != blank %}
-                    <li class="catalog-grid__editorial" data-side="{{ side }}" data-product="{{ source_product.id }}" data-position="{{ position }}" data-catalog-item>
-                      {% unless curated %}<a href="{{ product.url }}" aria-label="{{ product.title | escape }}">{% endunless %}
+                    {% if curated %}{% assign shown_files = shown_files | append: selected_token %}{% endif %}
+                    <li class="catalog-grid__editorial{% if columns > 2 %} catalog-grid__editorial--paired{% endif %}{% if media.id %} file-{{ media.id }}{% endif %}" data-side="{{ side }}" data-product="{{ source_product.id }}" data-position="{{ position }}" data-catalog-item style="--catalog-inset:{{ inset_size }}px">
+                      <a href="{{ source_product.url }}" aria-label="{{ source_product.title | escape }}"{% if photo.presentation.focal_point != blank %} style="--editorial-focus:{{ photo.presentation.focal_point }}"{% endif %}>
                         {% assign image_loading = 'lazy' %}{% if lazy_load == false %}{% assign image_loading = 'eager' %}{% endif %}
                         {{ photo | image_url: width: 2000 | image_tag: widths: '360,540,720,1080,1600,2000', sizes: '(min-width:990px) 50vw, 100vw', loading: image_loading, alt: alt }}
                         {% if media.media_type == 'video' %}<template data-catalog-video>{{ media | video_tag: preload: 'none', loop: true, muted: true, playsinline: true, controls: false }}</template>{% endif %}
-                      {% unless curated %}</a>{% endunless %}
+                      </a>
                       {% if media.media_type == 'video' %}
                         <button class="catalog-grid__video-toggle" type="button" data-video-toggle aria-label="Play video: {{ source_product.title | escape }}" aria-pressed="false" hidden><span data-video-play>{{ 'icon-play.svg' | inline_asset_content }}</span><span data-video-pause hidden>{{ 'icon-pause.svg' | inline_asset_content }}</span></button>
                       {% endif %}
@@ -246,16 +271,18 @@ body:has(product-catalog[data-floating-filter="true"]) shopify-forms-embed { dis
 .catalog-grid img[data-catalog-reveal] {animation:catalog-media-reveal 650ms cubic-bezier(.2,.65,.3,1) both}
 @keyframes catalog-media-reveal {from {opacity:0} to {opacity:1}}
 @media(prefers-reduced-motion:reduce){.catalog-grid img[data-catalog-reveal] {animation:none}}
-.catalog-grid .catalog-grid__editorial {position:relative;grid-column:1/-1;overflow:hidden;aspect-ratio:3/4;background:rgba(var(--color-foreground),.03)}
-@media(min-width:990px){
-  .catalog-grid .catalog-grid__editorial {grid-column:span var(--catalog-span);grid-row:span 2;aspect-ratio:auto;min-height:200px}
-  .catalog-grid .catalog-grid__editorial[data-side="0"] {grid-column:calc(-1 - var(--catalog-span))/-1}
+.catalog-grid .catalog-grid__editorial {position:relative;grid-column:1/-1;overflow:hidden;aspect-ratio:3/4;--tile-inset:var(--catalog-inset,0px)}
+@media(max-width:749px){
+  .catalog-grid .catalog-grid__editorial {--tile-inset:min(var(--catalog-inset,0px),24px)}
 }
-.catalog-grid__editorial > a,.catalog-grid__editorial img,.catalog-grid__editorial video {display:block;width:100%;height:100%}
-.catalog-grid__editorial > a,.catalog-grid__editorial > img {position:absolute;inset:0}
-.catalog-grid__editorial img,.catalog-grid__editorial video {object-fit:cover}
-.catalog-grid__editorial video {position:absolute;inset:0}
-.catalog-grid__video-toggle {position:absolute;inset:auto 1rem 1rem auto;z-index:1;width:44px;height:44px;border:0;background:rgba(var(--color-background),.85);color:rgb(var(--color-foreground));cursor:pointer}
+@media(min-width:990px){
+  .catalog-grid .catalog-grid__editorial--paired {grid-column:span var(--catalog-span);grid-row:span 2;align-self:stretch;aspect-ratio:auto;min-height:0;contain:size}
+  .catalog-grid .catalog-grid__editorial--paired[data-side="0"] {grid-column:calc(-1 - var(--catalog-span))/-1}
+}
+.catalog-grid__editorial > a {display:block;position:absolute;inset:var(--tile-inset);overflow:hidden;background:rgba(var(--color-foreground),.03)}
+.catalog-grid__editorial > a:focus-visible {outline:2px solid rgb(var(--color-foreground));outline-offset:-3px;z-index:1}
+.catalog-grid__editorial img,.catalog-grid__editorial video {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--editorial-focus,50% 50%)}
+.catalog-grid__video-toggle {position:absolute;inset:auto calc(var(--tile-inset) + 1rem) calc(var(--tile-inset) + 1rem) auto;z-index:1;width:44px;height:44px;border:0;background:rgba(var(--color-background),.85);color:rgb(var(--color-foreground));cursor:pointer}
 .catalog-grid__video-toggle svg {width:14px;height:14px}
 .catalog-grid__video-toggle [hidden] {display:none}
 .catalog-grid[data-pagination="true"] .pagination__list {display:flex}
@@ -968,6 +995,25 @@ if (!customElements.get('product-catalog')) {
       "label": "Editorial files only",
       "default": false,
       "visible_if": "{{ section.settings.enable_editorial }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "editorial_inset",
+      "label": "Inner spacing",
+      "default": false,
+      "visible_if": "{{ section.settings.enable_editorial }}"
+    },
+    {
+      "type": "select",
+      "id": "editorial_inset_size",
+      "label": "Spacing size",
+      "options": [
+        { "value": "24", "label": "Small" },
+        { "value": "40", "label": "Medium" },
+        { "value": "80", "label": "Large" }
+      ],
+      "default": "40",
+      "visible_if": "{{ section.settings.enable_editorial and section.settings.editorial_inset }}"
     },
     {
       "type": "text",

@@ -1,0 +1,92 @@
+--- a/sections/footer.liquid
++++ b/sections/footer.liquid
+@@ -26,7 +26,46 @@
+     }
+   }
++
++  .footer__display {
++    display: block;
++    position: relative;
++    width: 58%;
++    margin: 4rem auto 7rem;
++  }
++  .footer__display--horizontal { width: 92%; }
++  @media screen and (min-width: 750px) {
++    .footer__display { width: 32%; margin: 5rem auto 2rem; }
++    .footer__display--horizontal { width: 66.6667%; }
++  }
++  @media screen and (min-width: 990px) {
++    .footer--side-display {
++      display: grid;
++      grid-template-columns: minmax(0, 1fr) 24vw;
++      padding-inline-end: 3vw;
++      column-gap: 2vw;
++      align-items: start;
++    }
++    .footer--side-display > .footer__display {
++      grid-column: 2;
++      grid-row: 1 / span 2;
++      margin: 0;
++      width: 100%;
++    }
++  }
++  .footer__display > img { display: block; width: 100%; height: auto; }
++  .footer__display--square { aspect-ratio: 1; overflow: hidden; }
++  .footer__display--square > img:first-child {
++    position: absolute;
++    width: 156%;
++    max-width: none;
++    left: -28%;
++    top: -28%;
++  }
++  .footer__display > .footer__accent { position: absolute; transform: translate(-50%,-50%); pointer-events: none; }
++  .footer__display--horizontal > .footer__accent { width: 7.5%; left: 19.45%; top: 50%; }
++  .footer__display--square > .footer__accent { width: 13%; left: 38%; top: 13.2%; }
+ {%- endstyle -%}
+ 
+-<footer class="footer color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
++<footer class="footer{% if section.settings.footer_artwork == 'square' %} footer--side-display{% endif %} color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+   {%- liquid
+     assign has_social_icons = true
+@@ -320,4 +359,24 @@
+     </div>
+   </div>
++
++  {%- assign artwork = section.settings.footer_artwork -%}
++  {%- if artwork != blank and artwork != 'none' -%}
++    <a href="{{ routes.root_url }}" class="footer__display footer__display--{{ artwork }} focus-inset" aria-label="{{ shop.name | escape }}">
++      {% case artwork %}
++        {% when 'horizontal' %}
++          <img src="{{ 'Wordmark.svg' | file_url }}" alt="" width="514" height="84" loading="lazy">
++        {% when 'square' %}
++          <img src="{{ 'Square.svg' | file_url }}" alt="" width="336" height="336" loading="lazy">
++      {% endcase %}
++      {% assign illustration = images['Holiday-smile.png'] %}
++      {% if illustration != blank %}
++        {% if artwork == 'smile' %}
++          {{ illustration | image_url: width: 1254 | image_tag: alt: '', widths: '240, 360, 540, 750, 960, 1254', sizes: '(min-width:750px) 32vw, 58vw', loading: 'lazy' }}
++        {% else %}
++          {{ illustration | image_url: width: 420 | image_tag: alt: '', class: 'footer__accent', widths: '80, 120, 180, 280, 420', sizes: '(min-width: 750px) 5vw, 7.6vw', loading: 'lazy' }}
++        {% endif %}
++      {% endif %}
++    </a>
++  {%- endif -%}
+ </footer>
+ 
+@@ -426,4 +485,16 @@
+   "settings": [
+     {
++      "type": "select",
++      "id": "footer_artwork",
++      "label": "Artwork",
++      "options": [
++        { "value": "none", "label": "None" },
++        { "value": "horizontal", "label": "Horizontal" },
++        { "value": "square", "label": "Square" },
++        { "value": "smile", "label": "Illustration" }
++      ],
++      "default": "none"
++    },
++    {
+       "type": "color_scheme",
+       "id": "color_scheme",

@@ -25,21 +25,49 @@ async function render(files, settings = {}, offset = 0, total = 13) {
   assert.equal(doc.querySelectorAll('.grid__item').length,total);
   return Array.from(doc.querySelectorAll('.catalog-grid__editorial'));
 }
-test('curated mode skips missing, unsupported and duplicate files without linking to unrelated products',async()=>{
-  const tiles = await render({1:file(1,'generic_file'),2:file(2),4:file(2),10:file(3,'video')});
-  assert.deepEqual(tiles.map(t=>t.dataset.position),['4','8']);
-  assert.deepEqual(tiles.map(t=>t.querySelector('img').src),['/art-2','/art-3']);
-  assert.ok(tiles.every(t=>!t.querySelector('a')));
-  assert.ok(tiles[1].querySelector('[data-video-toggle]'));
+test('only a touching card supplies the picture and the accessible product link',async()=>{
+  const tiles = await render({1:file(1),4:file(4),5:file(5),8:file(8),9:file(9,'video'),12:file(12)});
+  assert.deepEqual(tiles.map(t=>[t.dataset.position,t.dataset.side,t.dataset.product]),[['4','1','5'],['8','0','10']]);
+  assert.deepEqual(tiles.map(t=>t.querySelector('img').src),['/art-4','/art-9']);
+  assert.deepEqual(tiles.map(t=>t.querySelector('a').href),['/p4','/p9']);
+  assert.equal(tiles[1].querySelector('a').getAttribute('aria-label'),'Title 9');
+  assert.ok(tiles[1].querySelector(':scope > [data-video-toggle]'));
   assert.equal((await render({})).length,0);
 });
-test('curated media follows each filtered page, including a boundary slot and metaobject fields',async()=>{
-  const tiles = await render({2:{photo:{value:file(7)}}},{editorial_media_path:'custom.editorial_file.photo'},48,3);
+test('flip sides before skipping a slot, without reaching into a remote row or reusing an image',async()=>{
+  const tiles=await render({4:file(4,'generic_file'),5:file(5),8:file(8),9:file(5),14:file(7),16:file(16)}, {},0,20);
+  assert.deepEqual(tiles.map(t=>[t.dataset.position,t.dataset.side,t.querySelector('a').href]),[['4','0','/p5'],['8','1','/p8'],['16','1','/p16']]);
+  assert.equal((await render({1:file(1),6:file(6),7:file(7),10:file(10),12:file(12)})).length,0);
+});
+test('a new results page can start with a linked metaobject, with no previous-page source',async()=>{
+  const tiles = await render({1:{photo:{value:file(7)}}},{editorial_media_path:'custom.editorial_file.photo'},48,4);
   assert.equal(tiles.length,1);
   assert.equal(tiles[0].dataset.position,'48');
   assert.equal(tiles[0].querySelector('img').src,'/art-7');
-  assert.equal((await render({1:file(1)},{enable_editorial:false})).length,0);
+  assert.equal(tiles[0].querySelector('a').href,'/p1');
+  assert.equal((await render({4:file(1)},{enable_editorial:false})).length,0);
+  assert.equal((await render({5:file(1)},{columns_mobile:'1'})).length,0);
+  assert.equal((await render({4:file(1)},{columns_desktop:2}))[0].classList.contains('catalog-grid__editorial--paired'),false);
 });
+test('inner spacing uses the same steps as outer spacing and defaults to zero',async()=>{
+  const settingsOf=source=>JSON.parse(source.split('{% schema %}')[1].split('{% endschema %}')[0]).settings;
+  const outer=settingsOf(fs.readFileSync('sections/editorial-push.liquid','utf8')).find(s=>s.id==='outer_spacing');
+  const settings=settingsOf(grid);
+  assert.equal(settings.find(s=>s.id==='editorial_inset').default,false);
+  assert.deepEqual(settings.find(s=>s.id==='editorial_inset_size').options,outer.options.slice(1));
+  for(const [enabled,expected] of [[true,'80px'],[false,'0px']]){
+    const [tile]=await render({4:file(4)},{editorial_inset:enabled,editorial_inset_size:'80'});
+    assert.equal(tile.style.getPropertyValue('--catalog-inset'),expected);
+  }
+});
+test('a merchant focal point on the preview takes precedence over a grid crop',async()=>{
+  const photo=file(34);
+  photo.preview_image.presentation={focal_point:'50.1% 64%'};
+  const [tile]=await render({4:photo});
+  assert.ok(tile.classList.contains('file-34'));
+  assert.equal(tile.querySelector('a').style.getPropertyValue('--editorial-focus'),'50.1% 64%');
+});
+
 test('default behavior retains matching product override, link and image fallback',async()=>{
   const tiles=await render({4:file(4),7:file(7)},{editorial_files_only:false});
   assert.deepEqual(tiles.map(t=>t.querySelector('img').src),['/art-4','/second-8','/second-12']);
