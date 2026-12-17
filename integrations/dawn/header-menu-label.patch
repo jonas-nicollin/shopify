@@ -1,0 +1,75 @@
+--- a/sections/header.liquid
++++ b/sections/header.liquid
+@@ -399,4 +399,39 @@
+ 
+ /* Header menu drawer */
++.header .header__icon--labelled {
++  display: flex;
++  align-items: center;
++  width: max-content;
++  text-decoration: none;
++}
++.header__icon--labelled > span:first-child { width: 4.4rem; }
++.header__icon--labelled .header__drawer-label {
++  display: grid;
++  font-size: 1.4rem;
++  line-height: 1;
++  white-space: nowrap;
++}
++.header__drawer-label > span { grid-area: 1 / 1; justify-content: flex-start; }
++.menu-drawer-container:not([open]) > summary .header__drawer-close,
++.menu-drawer-container[open] > summary .header__drawer-open { visibility: hidden; }
++@media screen and (max-width: 374px) {
++  .header__icon--labelled .header__drawer-label {
++    position: absolute;
++    width: 1px;
++    height: 1px;
++    overflow: hidden;
++    clip-path: inset(50%);
++  }
++}
++@media screen and (min-width: 375px) and (max-width: 749px) {
++  .header:has(.header__icon--labelled) {
++    grid-template-columns: 12.4rem minmax(0, 1fr) 12.4rem;
++  }
++  .header:has(.header__icon--labelled) .header__search { margin-left: 8rem; }
++  .header:has(.header__icon--labelled) .header__heading-logo { max-width: min(130px, calc(100vw - 29.6rem)); }
++  .header__icon--labelled > span:first-child { width: 3.6rem; }
++  .header__icon--labelled .header__drawer-label { font-size: 1.3rem; }
++}
++
+ .header__icon--menu .icon {
+   display: block;
+@@ -1135,4 +1170,10 @@
+     },
+     {
++      "type": "checkbox",
++      "id": "show_menu_label",
++      "label": "Show menu label",
++      "default": false
++    },
++    {
+       "type": "select",
+       "id": "menu_image_ratio",
+--- a/snippets/header-drawer.liquid
++++ b/snippets/header-drawer.liquid
+@@ -26,6 +26,6 @@
+   <details id="Details-menu-drawer-container" class="menu-drawer-container">
+     <summary
+-      class="header__icon header__icon--menu header__icon--summary link focus-inset"
+-      aria-label="{{ 'sections.header.menu' | t }}"
++      class="header__icon header__icon--menu header__icon--summary link focus-inset{% if section.settings.show_menu_label %} header__icon--labelled{% endif %}"
++      {% unless section.settings.show_menu_label %}aria-label="{{ 'sections.header.menu' | t }}"{% endunless %}
+     >
+       <span>
+@@ -33,4 +33,10 @@
+         {{- 'icon-close.svg' | inline_asset_content -}}
+       </span>
++      {%- if section.settings.show_menu_label -%}
++        <span class="header__drawer-label">
++          <span class="header__drawer-open">{{ 'sections.header.menu' | t }}</span>
++          <span class="header__drawer-close">{{ 'accessibility.close' | t }}</span>
++        </span>
++      {%- endif -%}
+     </summary>
+     <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ section.settings.menu_color_scheme }}">

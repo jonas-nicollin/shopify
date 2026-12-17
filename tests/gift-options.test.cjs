@@ -47,3 +47,39 @@ test('rapid gift changes during a pending save persist the final exclusive choic
   assert.equal(writes.length,2);assert.equal(writes[1]['Gift order'],'Yes');assert.equal(writes[1]['Packaging preference'],'');
   assert.equal(form.savedRevision,form.revision);dom.window.close();
 });
+
+const giftLine = { quantity: 1, requires_shipping: false, gift_card: true };
+const physicalLine = { quantity: 1, requires_shipping: true, gift_card: false };
+test('digital-only carts render hidden and leave recipient properties untouched',async()=>{
+  const {form,writes,dom}=await setup({},[giftLine]);
+  assert.equal(form.closest('.gift-options-section').hidden,true);
+  assert.equal(form.enabled.disabled,true);
+  await tick();
+  assert.equal(writes.length,0);
+  dom.window.close();
+});
+test('mixed carts keep packaging until the last shippable item is removed',async()=>{
+  const {form,writes,notify,dom}=await setup({'Gift order':'Yes','Gift card':'Personalised','Gift message':'Love'},[giftLine,physicalLine]);
+  const wrapper=form.closest('.gift-options-section');
+  assert.equal(wrapper.hidden,false);
+  assert.equal(form.enabled.checked,true);
+  notify({cartData:{items:[giftLine]}});
+  assert.equal(wrapper.hidden,false,'an add response is not a cart snapshot');
+  notify({cartData:{item_count:1,items:[giftLine]}});
+  assert.equal(wrapper.hidden,true);
+  await tick();
+  assert.deepEqual(writes,[{'Gift order':'','Gift wrapping':'','Gift card':'','Gift message':'','Packaging preference':''}]);
+  notify({cartData:{item_count:1,items:[physicalLine]}});
+  assert.equal(wrapper.hidden,false);
+  assert.equal(form.enabled.disabled,false);
+  assert.equal(form.enabled.checked,false);
+  assert.equal(form.message.value,'');
+  dom.window.close();
+});
+test('a stale gift order on a digital cart is cleared on initial load',async()=>{
+  const {form,writes,dom}=await setup({'Gift order':'Yes'},[giftLine]);
+  await tick();
+  assert.equal(form.closest('.gift-options-section').hidden,true);
+  assert.equal(writes.at(-1)['Gift order'],'');
+  dom.window.close();
+});

@@ -67,6 +67,10 @@ test('header height preserves its visible-section contract without a mutation fe
   announcement.getBoundingClientRect=()=>({height:30,top:60,bottom:90});
   let writes=0;const original=w.document.documentElement.style.setProperty.bind(w.document.documentElement.style);
   w.document.documentElement.style.setProperty=(...args)=>{writes++;original(...args);};
+  let observer;
+  w.MutationObserver = class extends w.MutationObserver {
+    constructor(callback) { super(callback); observer = this; }
+  };
   w.eval(fs.readFileSync('assets/total-header-height-variable.js','utf8'));
   w.dispatchEvent(new w.Event('load'));await tick();await tick();
   assert.equal(w.document.documentElement.style.getPropertyValue('--total-header-height'),'110px');
@@ -74,6 +78,7 @@ test('header height preserves its visible-section contract without a mutation fe
   announcement.style.display='none';await tick();await tick();
   assert.equal(w.document.documentElement.style.getPropertyValue('--total-header-height'),'80px');
   assert.equal(writes,2);
+  observer.disconnect();
   dom.window.close();
 });
 

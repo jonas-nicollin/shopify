@@ -10,21 +10,28 @@
   assign gift_message = cart.attributes['Gift message'] | default: ''
   assign packaging_count = 0
   for item in cart.items
-    if item.requires_shipping and item.gift_card != true
+    if item.requires_shipping and item.gift_card != true and item.product.gift_card? != true
       assign packaging_count = packaging_count | plus: item.quantity
     endif
   endfor
+  if packaging_count == 0
+    assign gift_enabled = false
+    assign message_enabled = false
+    assign gift_message = ''
+  endif
 -%}
 
 {%- if cart != empty -%}
   <div
     id="GiftOptionsSection-{{ section.id }}"
     class="gift-options-section color-{{ section.settings.color_scheme }} gradient"
+    {% if packaging_count == 0 %}hidden{% endif %}
   >
     <div class="page-width">
       <gift-options-form-v4
         data-item-count="{{ cart.item_count }}"
         data-packaging-count="{{ packaging_count }}"
+        {% if packaging_count == 0 and cart.attributes['Gift order'] != blank %}data-stale-order{% endif %}
         data-legacy-wrapping="{{ cart.attributes['Gift wrapping'] | escape }}"
         data-legacy-card="{{ cart.attributes['Gift card'] | escape }}"
         data-legacy-message="{% unless message_enabled %}{{ cart.attributes['Gift message'] | escape }}{% endunless %}"
@@ -198,6 +205,7 @@
   <style>
     /* Reusable visual base: theme typography/colors, choices, fields and focus. */
     #GiftOptionsSection-{{ section.id }} { --form-gap: 1rem; }
+    #GiftOptionsSection-{{ section.id }}[hidden] { display: none; }
     #GiftOptionsSection-{{ section.id }} gift-options-form-v4 { display: block; }
     #GiftOptionsSection-{{ section.id }} .cart-attribute-form__choice { gap: var(--form-gap); }
     #GiftOptionsSection-{{ section.id }} .cart-attribute-form :focus-visible {
@@ -394,23 +402,24 @@
             const form = event.target;
             const submitter = event.submitter;
             try {
-              if (await this.flush()) {
+              // Standard cart fields can clear stale wrapping if the hidden form cannot retry.
+              if (await this.flush() || this.packagingCount === 0) {
                 if (form.isConnected) form.requestSubmit(submitter && submitter.isConnected ? submitter : undefined);
               }
             } finally { this.submitting = false; }
           }, { ...options, capture: true });
           if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
             this.unsubscribeCart = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
-              const count = event?.cartData?.item_count;
-              if (typeof count === 'number') this.closest('.gift-options-section').hidden = count === 0;
-              if (Array.isArray(event?.cartData?.items)) {
+              if (event?.cartData?.item_count === 0) {
+                this.setPackagingCount([]);
+              } else if (Array.isArray(event?.cartData?.items) && typeof event.cartData.item_count === 'number') {
                 this.setPackagingCount(event.cartData.items);
               }
             });
           }
           this.update();
           // Clear obsolete attributes only; preserve saved gift choices and message.
-          if (this.dataset.legacyWrapping ||
+          if (this.hasAttribute('data-stale-order') || this.dataset.legacyWrapping ||
               (this.dataset.legacyCard && (!this.enabled.checked || this.dataset.legacyCard !== 'Personalised')) ||
               this.dataset.legacyMessage || stalePackaging) this.queueSave(0);
         }
@@ -424,9 +433,10 @@
         }
         setPackagingCount(items) {
           const previous = this.packaging.checked;
+          const wasGift = this.enabled.checked;
           this.packagingCount = items.reduce((count, item) => count + (item.requires_shipping && !item.gift_card ? item.quantity : 0), 0);
           this.update();
-          if (previous !== this.packaging.checked) this.queueSave(0);
+          if (previous !== this.packaging.checked || wasGift !== this.enabled.checked) this.queueSave(0);
         }
         attributes() {
           const enabled = this.enabled.checked;
@@ -440,6 +450,14 @@
           };
         }
         update() {
+          const digitalOnly = this.packagingCount === 0;
+          this.closest('.gift-options-section').hidden = digitalOnly;
+          this.enabled.disabled = digitalOnly;
+          if (digitalOnly) {
+            this.enabled.checked = false;
+            this.personalised.checked = false;
+            this.message.value = '';
+          }
           const enabled = this.enabled.checked;
           const personalised = enabled && this.personalised.checked;
           const packagingAllowed = !enabled && this.packagingCount > 1;
@@ -508,6 +526,7 @@
             this.dataset.legacyWrapping = '';
             this.dataset.legacyCard = '';
             this.dataset.legacyMessage = '';
+            this.removeAttribute('data-stale-order');
             return true;
           } catch (error) {
             this.setStatus('error');

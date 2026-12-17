@@ -36,6 +36,7 @@
 <style>
   .digital-gift { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: min(80svh, 900px); padding: clamp(3rem, 6vw, 10rem); background: rgba(var(--color-foreground), .025); color: rgb(var(--color-foreground)); }
   @media screen and (max-width: 749px) { .digital-gift { min-height: 0; padding: 3rem; aspect-ratio: 1; } }
+  .digital-gift:has(> .digital-gift__image) { min-height: 0; padding: 0; aspect-ratio: auto; }
   .digital-gift__art { position: relative; width: min(100%, 46rem); aspect-ratio: 1; }
   .digital-gift__art svg { display: block; width: 100%; height: 100%; }
   .digital-gift__identity { position: absolute; inset: 30% 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; text-align: center; }

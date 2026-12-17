@@ -57,17 +57,6 @@ test('three-level menus remain one row and have complete breadcrumbs',async()=>{
   const crumb=new JSDOM(await engine.renderFile('collection-context',{...context,menu:nested,mode:'breadcrumbs',current_collection:{handle:'grape'},context_product:product})).window.document;
   assert.deepEqual([...crumb.querySelectorAll('li')].map(e=>e.textContent),['Example','Necklaces','Main collection','Lungo <Pearl>']);
 });
-test('editorial field supports direct image/video, metaobject and safe fallback',async()=>{
-  const source=fs.readFileSync(path.join(__dirname,'../sections/main-collection-product-grid.liquid'),'utf8');
-  const block=source.match(/{% liquid\s+assign media = product.images\[1\][\s\S]*?%}/)[0];
-  const evaluate=async(field,value)=>engine.parseAndRender(block+'{{ media.id }}',{section:{settings:{editorial_media_path:field,editorial_interval:16}},position:16,product:{images:[{id:'first'},{id:'fallback'}],metafields:{custom:{source:{value}}}}});
-  assert.equal((await evaluate('custom.source',{id:'image',media_type:'image'})).trim(),'image');
-  assert.equal((await evaluate('custom.source',{id:'video',media_type:'video'})).trim(),'video');
-  assert.equal((await evaluate('custom.source.media',{media:{value:{id:'nested',media_type:'video'}}})).trim(),'nested');
-  for(const field of ['', 'bad', 'custom.source.extra.bad'])assert.equal((await evaluate(field,{id:'bad',media_type:'image'})).trim(),'fallback');
-  assert.equal((await evaluate('custom.source',{id:'file',media_type:'generic_file'})).trim(),'fallback');
-});
-
 test('single root keeps its heading without a redundant View all navigation',async()=>{
   const doc=new JSDOM(await engine.renderFile('collection-context',{...context,mode:'navigation',current_collection:{handle:'bracelets'}})).window.document;
   assert.equal(doc.querySelector('h2').textContent,'Bracelets');

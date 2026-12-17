@@ -91,6 +91,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
               {% liquid
                 assign skip_card_product_styles = false
                 assign secondary_hover = section.settings.show_secondary_image
+                assign curated = section.settings.editorial_files_only
+                assign media_path = section.settings.editorial_media_path | strip | split: '.'
+                assign media_cursor = 0
+                assign shown_files = '|'
               %}
               {% for product in collection.products %}
                 {% liquid
@@ -107,34 +111,56 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                 %}
                 {% if editorial %}
                   {% liquid
-                    assign media = product.images[1] | default: product.featured_image
-                    assign media_path = section.settings.editorial_media_path | strip | split: '.'
+                    assign media = nil
                     assign override = nil
-                    assign override_media = nil
-                    if media_path.size == 2 or media_path.size == 3
-                      assign override = product.metafields[media_path[0]][media_path[1]].value
-                      assign override_media = override
-                      if media_path.size == 3
-                        assign override_media = override[media_path[2]].value
-                      endif
+                    assign source_product = product
+                    assign start_at = forloop.index0
+                    assign scan_limit = 1
+                    if curated
+                      assign start_at = media_cursor
+                      assign scan_limit = section.settings.products_per_page
+                    else
+                      assign media = product.images[1] | default: product.featured_image
                     endif
-                    if override_media.media_type == 'image' or override_media.media_type == 'video'
-                      assign media = override_media
+                    if media_path.size == 2 or media_path.size == 3
+                      for candidate in collection.products offset: start_at limit: scan_limit
+                        assign media_cursor = media_cursor | plus: 1
+                        assign field = candidate.metafields[media_path[0]][media_path[1]].value
+                        assign file = field
+                        if media_path.size == 3
+                          assign file = field[media_path[2]].value
+                        endif
+                        unless file.media_type == 'image' or file.media_type == 'video'
+                          continue
+                        endunless
+                        assign file_id = file.id | default: file.preview_image.src | default: file.src
+                        if curated and file_id != blank
+                          assign token = file_id | prepend: '|' | append: '|'
+                          if shown_files contains token
+                            continue
+                          endif
+                          assign shown_files = shown_files | append: token
+                        endif
+                        assign source_product = candidate
+                        assign media = file
+                        assign override = field
+                        break
+                      endfor
                     endif
                     assign sequence = position | divided_by: section.settings.editorial_interval
                     assign side = sequence | modulo: 2
                     assign photo = media.preview_image | default: media
-                    assign alt = override.alt.value | default: photo.alt | default: product.title
+                    assign alt = override.alt.value | default: media.alt | default: photo.alt | default: source_product.title
                   %}
-                  {% if media != blank %}
-                    <li class="catalog-grid__editorial" data-side="{{ side }}" data-product="{{ product.id }}" data-position="{{ position }}" data-catalog-item>
-                      <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                  {% if media and photo != blank %}
+                    <li class="catalog-grid__editorial" data-side="{{ side }}" data-product="{{ source_product.id }}" data-position="{{ position }}" data-catalog-item>
+                      {% unless curated %}<a href="{{ product.url }}" aria-label="{{ product.title | escape }}">{% endunless %}
                         {% assign image_loading = 'lazy' %}{% if lazy_load == false %}{% assign image_loading = 'eager' %}{% endif %}
                         {{ photo | image_url: width: 2000 | image_tag: widths: '360,540,720,1080,1600,2000', sizes: '(min-width:990px) 50vw, 100vw', loading: image_loading, alt: alt }}
                         {% if media.media_type == 'video' %}<template data-catalog-video>{{ media | video_tag: preload: 'none', loop: true, muted: true, playsinline: true, controls: false }}</template>{% endif %}
-                      </a>
+                      {% unless curated %}</a>{% endunless %}
                       {% if media.media_type == 'video' %}
-                        <button class="catalog-grid__video-toggle" type="button" data-video-toggle aria-label="Play video: {{ product.title | escape }}" aria-pressed="false" hidden><span data-video-play>{{ 'icon-play.svg' | inline_asset_content }}</span><span data-video-pause hidden>{{ 'icon-pause.svg' | inline_asset_content }}</span></button>
+                        <button class="catalog-grid__video-toggle" type="button" data-video-toggle aria-label="Play video: {{ source_product.title | escape }}" aria-pressed="false" hidden><span data-video-play>{{ 'icon-play.svg' | inline_asset_content }}</span><span data-video-pause hidden>{{ 'icon-pause.svg' | inline_asset_content }}</span></button>
                       {% endif %}
                     </li>
                   {% endif %}
@@ -226,7 +252,7 @@ body:has(product-catalog[data-floating-filter="true"]) shopify-forms-embed { dis
   .catalog-grid .catalog-grid__editorial[data-side="0"] {grid-column:calc(-1 - var(--catalog-span))/-1}
 }
 .catalog-grid__editorial > a,.catalog-grid__editorial img,.catalog-grid__editorial video {display:block;width:100%;height:100%}
-.catalog-grid__editorial > a {position:absolute;inset:0}
+.catalog-grid__editorial > a,.catalog-grid__editorial > img {position:absolute;inset:0}
 .catalog-grid__editorial img,.catalog-grid__editorial video {object-fit:cover}
 .catalog-grid__editorial video {position:absolute;inset:0}
 .catalog-grid__video-toggle {position:absolute;inset:auto 1rem 1rem auto;z-index:1;width:44px;height:44px;border:0;background:rgba(var(--color-background),.85);color:rgb(var(--color-foreground));cursor:pointer}
@@ -935,6 +961,13 @@ if (!customElements.get('product-catalog')) {
       "id": "enable_editorial",
       "label": "Enable editorial media",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "editorial_files_only",
+      "label": "Editorial files only",
+      "default": false,
+      "visible_if": "{{ section.settings.enable_editorial }}"
     },
     {
       "type": "text",
