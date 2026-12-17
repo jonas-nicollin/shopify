@@ -101,13 +101,57 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                   assign inset_size = section.settings.editorial_inset_size | default: '40'
                 endif
                 assign shown_files = '|'
+                assign on_cards = false
+                if section.settings.enable_editorial
+                  for target in section.settings.editorial_card_collections
+                    if target.id == collection.id
+                      assign on_cards = true
+                      break
+                    endif
+                  endfor
+                endif
+                if on_cards
+                  assign interval = section.settings.editorial_card_interval | default: 7
+                  assign desktop_step = interval | modulo: columns
+                  assign mobile_step = interval | modulo: mobile_columns
+                  assign stagger = 0
+                  assign cycle_length = 2
+                  if mobile_columns > 1 and mobile_step == 0
+                    assign stagger = 1
+                    if columns == 4 and interval > 4
+                      assign cycle_length = 4
+                    endif
+                  elsif columns > 1 and desktop_step == 0
+                    assign stagger = mobile_columns
+                  endif
+                endif
               %}
               {% for product in collection.products %}
                 {% liquid
                   assign position = paginate.current_offset | plus: forloop.index0
                   assign remainder = position | modulo: section.settings.editorial_interval
                   assign editorial = false
-                  if section.settings.enable_editorial and position > 0 and remainder == 0
+                  assign editorial_image = nil
+                  if on_cards
+                    comment
+                      Keep the same phase on every page. Alternate the slot within each
+                      interval only when the cadence would repeat a column.
+                    endcomment
+                    assign phase = position | divided_by: interval | floor | modulo: cycle_length | times: stagger
+                    assign slot = position | modulo: interval
+                    if slot == phase and product.featured_media and product.gift_card? != true
+                      assign file = nil
+                      if media_path.size == 2 or media_path.size == 3
+                        assign file = product.metafields[media_path[0]][media_path[1]].value
+                        if media_path.size == 3
+                          assign file = file[media_path[2]].value
+                        endif
+                      endif
+                      if file.media_type == 'image' or file.media_type == 'video'
+                        assign editorial_image = file.preview_image
+                      endif
+                    endif
+                  elsif section.settings.enable_editorial and position > 0 and remainder == 0
                     assign editorial = true
                     if curated and forloop.rindex <= side_columns
                       assign editorial = false
@@ -191,7 +235,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                   {% endif %}
                 {% endif %}
                 <li class="grid__item" data-catalog-item data-product="{{ product.id }}">
-                  {% render 'card-product', card_product: product, media_aspect_ratio: section.settings.image_ratio, show_secondary_image: secondary_hover, show_vendor: section.settings.show_vendor, lazy_load: lazy_load, skip_styles: skip_card_product_styles, quick_add: section.settings.quick_add, section_id: section.id, desktop_columns: section.settings.columns_desktop, mobile_columns: section.settings.columns_mobile %}
+                  {% render 'card-product', card_product: product, editorial_image: editorial_image, media_aspect_ratio: section.settings.image_ratio, show_secondary_image: secondary_hover, show_vendor: section.settings.show_vendor, lazy_load: lazy_load, skip_styles: skip_card_product_styles, quick_add: section.settings.quick_add, section_id: section.id, desktop_columns: section.settings.columns_desktop, mobile_columns: section.settings.columns_mobile %}
                 </li>
                 {% assign skip_card_product_styles = true %}
               {% endfor %}
@@ -990,6 +1034,24 @@ if (!customElements.get('product-catalog')) {
       "default": false
     },
     {
+      "type": "text",
+      "id": "editorial_media_path",
+      "label": "Product media field",
+      "default": "custom.editorial_file",
+      "info": "Select the image or video on each product using a File metafield. Enter its namespace.key here. Existing metaobjects remain supported with namespace.key.field.",
+      "visible_if": "{{ section.settings.enable_editorial }}"
+    },
+    {
+      "type": "range",
+      "id": "editorial_interval",
+      "label": "Large insert interval",
+      "min": 4,
+      "max": 32,
+      "step": 1,
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_editorial }}"
+    },
+    {
       "type": "checkbox",
       "id": "editorial_files_only",
       "label": "Editorial files only",
@@ -1016,22 +1078,19 @@ if (!customElements.get('product-catalog')) {
       "visible_if": "{{ section.settings.enable_editorial and section.settings.editorial_inset }}"
     },
     {
-      "type": "text",
-      "id": "editorial_media_path",
-      "label": "Product media field",
-      "default": "custom.editorial_file",
-      "info": "Select the image or video on each product using a File metafield. Enter its namespace.key here. Existing metaobjects remain supported with namespace.key.field.",
-      "visible_if": "{{ section.settings.enable_editorial }}"
+      "type": "collection_list",
+      "id": "editorial_card_collections",
+      "label": "Show on cards instead"
     },
     {
       "type": "range",
-      "id": "editorial_interval",
-      "label": "Products between editorial media",
+      "id": "editorial_card_interval",
+      "label": "Card interval",
       "min": 4,
       "max": 32,
       "step": 1,
-      "default": 16,
-      "visible_if": "{{ section.settings.enable_editorial }}"
+      "default": 7,
+      "visible_if": "{{ section.settings.enable_editorial and section.settings.editorial_card_collections != blank }}"
     }
   ],
   "presets": [

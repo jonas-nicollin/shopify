@@ -1,6 +1,7 @@
 {%- comment -%}
   Shared gallery rendered directly inside card-product's card__media.
   Pass product, lazy_load, desktop_columns, mobile_columns and gallery_id.
+  A product's optional editorial_image leads the same three-view gallery.
   Controls are siblings of the padded image gallery, so card padding never moves the carets inward.
 {%- endcomment -%}
 {% unless assets_only %}
@@ -9,7 +10,7 @@
   if images == blank
     assign images = product.images
   endif
-  assign count = images.size | at_most: 3
+  assign count = 0
   assign loading = 'lazy'
   if lazy_load == false
     assign loading = 'eager'
@@ -18,6 +19,37 @@
   assign desktop_percent = 100.0 | divided_by: cols
 %}
 {%- capture image_sizes -%}(min-width: 990px) {{ desktop_percent }}vw, calc(100vw / {{ mobile_columns | default: 2 }}){%- endcapture -%}
+{% capture slides %}
+  {% assign last_image = images.size | at_most: 3 %}
+  {% for slot in (0..last_image) %}
+    {% liquid
+      if slot == 0
+        if editorial_image == blank
+          continue
+        endif
+        assign photo = editorial_image
+      else
+        assign image_index = slot | minus: 1
+        assign item = images[image_index]
+        assign photo = item.preview_image | default: item
+        if editorial_image != blank and photo.src == editorial_image.src
+          continue
+        endif
+      endif
+      assign focus_style = nil
+      if photo.presentation.focal_point != blank
+        assign focus_style = photo.presentation.focal_point | prepend: 'object-position: ' | append: ';'
+      endif
+    %}
+    {% if count == 0 %}
+      {{ photo | image_url: width: 1200 | image_tag: widths: '180, 360, 540, 720, 960, 1200', sizes: image_sizes, loading: loading, style: focus_style }}
+    {% else %}
+      <template>{{ photo | image_url: width: 1200 | image_tag: widths: '180, 360, 540, 720, 960, 1200', sizes: image_sizes, style: focus_style }}</template>
+    {% endif %}
+    {% assign count = count | plus: 1 %}
+    {% if count == 3 %}{% break %}{% endif %}
+  {% endfor %}
+{% endcapture %}
 {% if count > 1 %}
   <div class="product-card-gallery__controls" hidden>
     <button type="button" data-step="-1" aria-controls="{{ gallery_id }}" aria-label="{{ 'sections.slideshow.previous_slideshow' | t | escape }}">{{ 'icon-caret.svg' | inline_asset_content }}</button>
@@ -26,21 +58,14 @@
 {% endif %}
 <product-card-gallery id="{{ gallery_id }}" class="product-card-gallery" data-secondary-hover="{{ show_secondary_image }}">
   <a class="product-card-gallery__link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
-    {% for item in images limit: 3 %}
-      {% assign photo = item.preview_image | default: item %}
-      {% if forloop.first %}
-        {{ photo | image_url: width: 1200 | image_tag: widths: '180, 360, 540, 720, 960, 1200', sizes: image_sizes, loading: loading }}
-      {% else %}
-        <template>{{ photo | image_url: width: 1200 | image_tag: widths: '180, 360, 540, 720, 960, 1200', sizes: image_sizes }}</template>
-      {% endif %}
-    {% endfor %}
+    {{ slides }}
   </a>
 </product-card-gallery>
 {% if count > 1 and settings.card_gallery_scrollbar != false %}
   <div class="product-card-gallery__scrollbar{% if settings.card_gallery_indicator_style == 'steps' %} product-card-gallery__scrollbar--steps{% endif %}" style="--gallery-count:{{ count }};--gallery-index:0" hidden>
     <span class="product-card-gallery__thumb" aria-hidden="true"></span>
     {% if settings.card_gallery_indicator_style == 'steps' %}
-      <span class="product-card-gallery__steps" aria-hidden="true">{% for item in images limit: 3 %}<span data-gallery-step="{{ forloop.index0 }}"{% if forloop.first %} class="is-active"{% endif %}></span>{% endfor %}</span>
+      <span class="product-card-gallery__steps" aria-hidden="true">{% for step in (1..count) %}<span data-gallery-step="{{ forloop.index0 }}"{% if forloop.first %} class="is-active"{% endif %}></span>{% endfor %}</span>
     {% endif %}
     <input type="range" min="1" max="{{ count }}" step="1" value="1" aria-controls="{{ gallery_id }}" aria-label="{{ 'sections.slideshow.load_slide' | t | escape }}" aria-valuetext="1 / {{ count }}">
   </div>

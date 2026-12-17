@@ -12,6 +12,7 @@
   @param {boolean} [show_secondary_image] - Show the secondary image on hover. Default: false (optional)
   @param {boolean} [show_vendor] - Show the product vendor. Default: false
   @param {boolean} [extend_height] - Card height extends to available container space. Default: true (optional)
+  @param {image} [editorial_image] - Optional cover from this product's editorial file.
   @param {boolean} [lazy_load] - Image should be lazy loaded. Default: true (optional)
   @param {boolean} [skip_styles] - Don't include component styles. Useful when rendering multiple product cards in a loop. Default: false (optional)
   @param {boolean} [quick_add] - Show the quick add button.
@@ -67,52 +68,61 @@
               {% render 'digital-gift-card', product: card_product, compact: true %}
             {% elsif enable_card_gallery and card_product.images.size > 0 %}
               {% assign gallery_id = 'CardGallery-' | append: section_id | append: '-' | append: card_product.id %}
-              {% render 'product-card-gallery', product: card_product, lazy_load: lazy_load, desktop_columns: desktop_columns, mobile_columns: mobile_columns, gallery_id: gallery_id, show_secondary_image: show_secondary_image %}
+              {% render 'product-card-gallery', product: card_product, editorial_image: editorial_image, lazy_load: lazy_load, desktop_columns: desktop_columns, mobile_columns: mobile_columns, gallery_id: gallery_id, show_secondary_image: show_secondary_image %}
             {% else %}
+            {% liquid
+              assign cover = card_product.featured_media
+              assign secondary = card_product.media[1]
+              if editorial_image != blank and editorial_image.src != cover.preview_image.src
+                assign secondary = cover
+                assign cover = editorial_image
+              endif
+              assign cover_photo = cover.preview_image | default: cover
+            %}
             <div class="media media--transparent media--hover-effect">
               {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
               <img
                 srcset="
-                  {%- if card_product.featured_media.width >= 165 -%}{{ card_product.featured_media | image_url: width: 165 }} 165w,{%- endif -%}
-                  {%- if card_product.featured_media.width >= 360 -%}{{ card_product.featured_media | image_url: width: 360 }} 360w,{%- endif -%}
-                  {%- if card_product.featured_media.width >= 533 -%}{{ card_product.featured_media | image_url: width: 533 }} 533w,{%- endif -%}
-                  {%- if card_product.featured_media.width >= 720 -%}{{ card_product.featured_media | image_url: width: 720 }} 720w,{%- endif -%}
-                  {%- if card_product.featured_media.width >= 940 -%}{{ card_product.featured_media | image_url: width: 940 }} 940w,{%- endif -%}
-                  {%- if card_product.featured_media.width >= 1066 -%}{{ card_product.featured_media | image_url: width: 1066 }} 1066w,{%- endif -%}
-                  {{ card_product.featured_media | image_url }} {{ card_product.featured_media.width }}w
+                  {%- if cover.width >= 165 -%}{{ cover | image_url: width: 165 }} 165w,{%- endif -%}
+                  {%- if cover.width >= 360 -%}{{ cover | image_url: width: 360 }} 360w,{%- endif -%}
+                  {%- if cover.width >= 533 -%}{{ cover | image_url: width: 533 }} 533w,{%- endif -%}
+                  {%- if cover.width >= 720 -%}{{ cover | image_url: width: 720 }} 720w,{%- endif -%}
+                  {%- if cover.width >= 940 -%}{{ cover | image_url: width: 940 }} 940w,{%- endif -%}
+                  {%- if cover.width >= 1066 -%}{{ cover | image_url: width: 1066 }} 1066w,{%- endif -%}
+                  {{ cover | image_url }} {{ cover.width }}w
                 "
-                src="{{ card_product.featured_media | image_url: width: 533 }}"
+                src="{{ cover | image_url: width: 533 }}"
                 sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
-                alt="{{ card_product.featured_media.alt | escape }}"
-                style="object-position: {{ card_product.featured_media.preview_image.presentation.focal_point | default: '50% 50%' }};"
+                alt="{{ cover.alt | escape }}"
+                style="object-position: {{ cover_photo.presentation.focal_point | default: '50% 50%' }};"
                 class="motion-reduce"
                 {% unless lazy_load == false %}
                   loading="lazy"
                 {% endunless %}
-                width="{{ card_product.featured_media.width }}"
-                height="{{ card_product.featured_media.height }}"
+                width="{{ cover.width }}"
+                height="{{ cover.height }}"
               >
               {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
 
-              {%- if card_product.media[1] != null and show_secondary_image -%}
+              {%- if secondary != null and show_secondary_image -%}
                 <img
                   srcset="
-                    {%- if card_product.media[1].width >= 165 -%}{{ card_product.media[1] | image_url: width: 165 }} 165w,{%- endif -%}
-                    {%- if card_product.media[1].width >= 360 -%}{{ card_product.media[1] | image_url: width: 360 }} 360w,{%- endif -%}
-                    {%- if card_product.media[1].width >= 533 -%}{{ card_product.media[1] | image_url: width: 533 }} 533w,{%- endif -%}
-                    {%- if card_product.media[1].width >= 720 -%}{{ card_product.media[1] | image_url: width: 720 }} 720w,{%- endif -%}
-                    {%- if card_product.media[1].width >= 940 -%}{{ card_product.media[1] | image_url: width: 940 }} 940w,{%- endif -%}
-                    {%- if card_product.media[1].width >= 1066 -%}{{ card_product.media[1] | image_url: width: 1066 }} 1066w,{%- endif -%}
-                    {{ card_product.media[1] | image_url }} {{ card_product.media[1].width }}w
+                    {%- if secondary.width >= 165 -%}{{ secondary | image_url: width: 165 }} 165w,{%- endif -%}
+                    {%- if secondary.width >= 360 -%}{{ secondary | image_url: width: 360 }} 360w,{%- endif -%}
+                    {%- if secondary.width >= 533 -%}{{ secondary | image_url: width: 533 }} 533w,{%- endif -%}
+                    {%- if secondary.width >= 720 -%}{{ secondary | image_url: width: 720 }} 720w,{%- endif -%}
+                    {%- if secondary.width >= 940 -%}{{ secondary | image_url: width: 940 }} 940w,{%- endif -%}
+                    {%- if secondary.width >= 1066 -%}{{ secondary | image_url: width: 1066 }} 1066w,{%- endif -%}
+                    {{ secondary | image_url }} {{ secondary.width }}w
                   "
-                  src="{{ card_product.media[1] | image_url: width: 533 }}"
+                  src="{{ secondary | image_url: width: 533 }}"
                   sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
-                    alt="{{ card_product.media[1].alt | escape }}"
-                  style="object-position: {{ card_product.media[1].preview_image.presentation.focal_point | default: '50% 50%' }};"
+                    alt="{{ secondary.alt | escape }}"
+                  style="object-position: {{ secondary.preview_image.presentation.focal_point | default: '50% 50%' }};"
                   class="motion-reduce"
                   loading="lazy"
-                  width="{{ card_product.media[1].width }}"
-                  height="{{ card_product.media[1].height }}"
+                  width="{{ secondary.width }}"
+                  height="{{ secondary.height }}"
                 >
               {%- endif -%}
             </div>
